@@ -1,0 +1,22 @@
+{
+  "name": "brand-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Brand Helper — AI-assisted meme-merch workflow (human approvals); MiniMax + Shopify + Printful + Buffer + local ONNX background removal",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.0.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^7.1.0"
+  }
+}

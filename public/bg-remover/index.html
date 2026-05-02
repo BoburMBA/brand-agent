@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Local background remover</title>
+  <style>
+    :root {
+      --bg: #0c0c0f;
+      --surface: #16161c;
+      --surface-2: #121218;
+      --border: #2a2a32;
+      --text: #e8e6e3;
+      --muted: #8b8680;
+      --amber: #e8a54b;
+      --green: #22c55e;
+      --blue: #3b82f6;
+      --danger: #f87171;
+      --radius: 12px;
+      --font: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.5;
+      padding: 24px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 1.35rem; font-weight: 650; margin: 0 0 8px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+    .sub a { color: var(--amber); }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .drop {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .drop:hover, .drop.drag { border-color: var(--amber); background: rgba(232,165,75,0.06); }
+    .drop strong { display: block; margin-bottom: 6px; }
+    .drop span { font-size: 13px; color: var(--muted); }
+    input[type="file"] { display: none; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+    button {
+      font: inherit;
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .btn-primary { background: var(--amber); color: #111; }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-wide { width: 100%; justify-content: center; display: inline-flex; }
+    .btn-blue { background: var(--blue); color: #0b0b0e; }
+    .btn-blue:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+    @media (max-width: 560px) { .btn-row { grid-template-columns: 1fr; } }
+
+    .status { font-size: 13px; color: var(--muted); margin-top: 12px; min-height: 1.4em; }
+    .status.work { color: var(--amber); }
+    .status.ok { color: var(--green); }
+    .status.err { color: var(--danger); }
+    .preview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    @media (max-width: 560px) { .preview-grid { grid-template-columns: 1fr; } }
+    .pv {
+      background: repeating-conic-gradient(#222 0% 25%, #2a2a2e 0% 50%) 50% / 14px 14px;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .pv label { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+    .pv img { max-width: 100%; max-height: 280px; border-radius: 6px; vertical-align: middle; }
+    .pv img.pickable { cursor: crosshair; }
+    .pv .hint { margin-top: 8px; font-size: 12px; color: var(--muted); }
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    code { font-size: 12px; background: var(--bg); padding: 2px 6px; border-radius: 4px; }
+
+    /* Pipeline-like “Background tools” panel */
+    .tools-title { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #a7a19a; opacity: .9; margin-bottom: 10px; }
+    .tools-card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .tools-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .sep { border-top: 1px solid var(--border); margin: 14px 0; }
+    .section-title { margin: 0 0 8px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #a7a19a; }
+    .field-row { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center; margin: 10px 0; }
+    @media (max-width: 560px) { .field-row { grid-template-columns: 1fr; } }
+    .field-row label { color: var(--text); font-size: 13px; }
+    .input {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .input input[type="text"] {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+    }
+    .input input[type="color"] {
+      width: 42px;
+      height: 28px;
+      padding: 0;
+      border: 1px solid var(--border);
+      background: transparent;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
+    .pill {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-weight: 650;
+      font-size: 13px;
+    }
+    .pill[aria-pressed="true"] { border-color: rgba(232,165,75,0.7); color: var(--text); background: rgba(232,165,75,0.08); }
+    .range-row { display: grid; grid-template-columns: 120px 1fr 42px; gap: 10px; align-items: center; margin: 10px 0; }
+    @media (max-width: 560px) { .range-row { grid-template-columns: 1fr; } }
+    .range-row input[type="range"] { width: 100%; accent-color: var(--blue); }
+    .range-val { text-align: right; color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Local background remover</h1>
+    <p class="sub">
+      Runs on <strong>your machine</strong> via the Brand Helper server (<code>@huggingface/transformers</code> + ONNX).
+      No remove.bg API. First use downloads the model into <code>.cache/huggingface-transformers</code> (tens of MB, one-time).
+      <a href="/">← Back to Brand Helper</a>
+    </p>
+
+    <div class="panel">
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Drop image here">
+        <strong>Drop an image here</strong>
+        <span>or click to choose · PNG, JPG, WebP</span>
+      </div>
+      <input type="file" id="file" accept="image/png,image/jpeg,image/webp">
+      <div class="row">
+        <button type="button" class="btn-primary" id="go" disabled>Remove background</button>
+        <button type="button" class="btn-ghost" id="clear">Clear</button>
+        <a class="btn-ghost" id="dl" style="display:none;text-decoration:none;line-height:1.2" download="cutout.png">Download PNG</a>
+      </div>
+      <div class="status" id="status"></div>
+    </div>
+
+    <div class="panel" id="tools-panel" style="display:none">
+      <div class="tools-title">Background tools</div>
+      <div class="tools-card">
+        <p>
+          Color key (chroma) can remove parts of your artwork. If your image uses a
+          <strong>flat solid backdrop</strong> (standard) it’s often <strong>#00FF00</strong> behind the subject —
+          use the one-click remover below. <strong>Undo</strong> reverts the last change.
+        </p>
+
+        <div class="sep"></div>
+
+        <button type="button" class="btn-ghost btn-wide" id="undo" disabled>↩ Undo last image change</button>
+
+        <div class="sep"></div>
+
+        <div class="section-title">Color key (chroma)</div>
+        <p style="margin-bottom:10px">Default workflow: images use standard green <code>#00FF00</code> behind the art. One click removes it — no need to pick a color.</p>
+        <button type="button" class="btn-primary btn-wide" id="rm-standard" disabled>Remove standard backdrop (#00FF00) →</button>
+
+        <div class="sep"></div>
+
+        <div class="section-title">Custom color (legacy / non-standard renders)</div>
+        <p style="margin-bottom:12px">If the backdrop is not <code>#00FF00</code>, set the key color to match; it must not appear in the subject or text.</p>
+
+        <div class="field-row">
+          <label for="key-color">Color</label>
+          <div class="input">
+            <input type="color" id="key-color" value="#00ff00" aria-label="Key color">
+            <input type="text" id="key-hex" value="#00FF00" spellcheck="false" inputmode="text" aria-label="Key color hex">
+          </div>
+        </div>
+
+        <div class="pill-row" role="group" aria-label="Quick colors">
+          <button type="button" class="pill" id="quick-green" aria-pressed="true">Standard #00FF00</button>
+          <button type="button" class="pill" id="quick-magenta" aria-pressed="false">Magenta</button>
+          <button type="button" class="pill" id="quick-white" aria-pressed="false">White</button>
+          <button type="button" class="pill" id="quick-sample" aria-pressed="false">Sample from image</button>
+        </div>
+
+        <div class="range-row">
+          <label for="tol">Tolerance</label>
+          <input type="range" id="tol" min="0" max="100" value="42">
+          <div class="range-val" id="tol-val">42</div>
+        </div>
+        <div class="range-row">
+          <label for="soft">Soft edge</label>
+          <input type="range" id="soft" min="0" max="100" value="22">
+          <div class="range-val" id="soft-val">22</div>
+        </div>
+
+        <button type="button" class="btn-ghost btn-wide" id="apply-key" disabled>Apply custom color key →</button>
+
+        <div class="sep"></div>
+
+        <div class="section-title">AI background removal</div>
+        <div class="range-row">
+          <label for="edge">Edge recovery</label>
+          <input type="range" id="edge" min="0" max="100" value="40">
+          <div class="range-val" id="edge-val">40</div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="ai-remove" disabled>✂ Local AI remove</button>
+          <button type="button" class="btn-blue" id="ai-reapply" disabled>Re-apply edge recovery</button>
+        </div>
+        <p style="margin-top:10px">Uses your local model via <code>POST /api/local/remove-background</code>.</p>
+      </div>
+    </div>
+
+    <div class="panel" id="preview-panel" style="display:none">
+      <div class="preview-grid">
+        <div class="pv">
+          <label>Original</label>
+          <img id="img-in" alt="Input">
+          <div class="hint" id="sample-hint" style="display:none">Sampling: click the image to pick a backdrop color.</div>
+        </div>
+        <div class="pv"><label>Result (alpha)</label><img id="img-out" alt="Output"></div>
+      </div>
+    </div>
+
+    <p class="note">
+      Serve this page from <code>npm start</code> (same host as the API). The endpoint <code>POST /api/local/remove-background</code> is available from this origin.
+      Optional: set <code>LOCAL_BG_MODEL</code> in <code>.env</code> to switch models (default <code>Xenova/modnet</code>).
+    </p>
+  </div>
+
+  <script>
+    const drop = document.getElementById('drop');
+    const fileInput = document.getElementById('file');
+    const goBtn = document.getElementById('go');
+    const aiRemoveBtn = document.getElementById('ai-remove');
+    const aiReapplyBtn = document.getElementById('ai-reapply');
+    const clearBtn = document.getElementById('clear');
+    const statusEl = document.getElementById('status');
+    const previewPanel = document.getElementById('preview-panel');
+    const toolsPanel = document.getElementById('tools-panel');
+    const imgIn = document.getElementById('img-in');
+    const imgOut = document.getElementById('img-out');
+    const dl = document.getElementById('dl');
+
+    const undoBtn = document.getElementById('undo');
+    const rmStandardBtn = document.getElementById('rm-standard');
+    const keyColor = document.getElementById('key-color');
+    const keyHex = document.getElementById('key-hex');
+    const tol = document.getElementById('tol');
+    const soft = document.getElementById('soft');
+    const edge = document.getElementById('edge');
+    const tolVal = document.getElementById('tol-val');
+    const softVal = document.getElementById('soft-val');
+    const edgeVal = document.getElementById('edge-val');
+    const applyKeyBtn = document.getElementById('apply-key');
+    const sampleHint = document.getElementById('sample-hint');
+    const quickGreen = document.getElementById('quick-green');
+    const quickMagenta = document.getElementById('quick-magenta');
+    const quickWhite = document.getElementById('quick-white');
+    const quickSample = document.getElementById('quick-sample');
+
+    let dataUrl = null;
+    let undoDataUrl = null;
+    let isSampling = false;
+    let aiBaseDataUrl = null;
+
+    function setStatus(cls, text) {
+      statusEl.className = 'status' + (cls ? ' ' + cls : '');
+      statusEl.textContent = text || '';
+    }
+
+    function setUndo(nextUndo) {
+      undoDataUrl = nextUndo || null;
+      undoBtn.disabled = !undoDataUrl;
+    }
+
+    function setResult(dataUrlOut) {
+      imgOut.src = dataUrlOut;
+      dl.href = dataUrlOut;
+      dl.style.display = 'inline-flex';
+    }
+
+    function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+
+    function hexToRgb(hex) {
+      const h = String(hex || '').trim().replace(/^#/, '');
+      if (h.length !== 6) return null;
+      const n = Number.parseInt(h, 16);
+      if (!Number.isFinite(n)) return null;
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+
+    function rgbToHex({ r, g, b }) {
+      const to2 = (v) => v.toString(16).padStart(2, '0');
+      return ('#' + to2(r) + to2(g) + to2(b)).toUpperCase();
+    }
+
+    function syncHexInputs(from) {
+      if (from === 'color') {
+        keyHex.value = String(keyColor.value || '#00FF00').toUpperCase();
+      } else if (from === 'hex') {
+        const rgb = hexToRgb(keyHex.value);
+        if (rgb) keyColor.value = rgbToHex(rgb);
+      }
+    }
+
+    function setSampling(on) {
+      isSampling = !!on;
+      imgIn.classList.toggle('pickable', isSampling);
+      sampleHint.style.display = isSampling ? 'block' : 'none';
+      quickSample.setAttribute('aria-pressed', isSampling ? 'true' : 'false');
+    }
+
+    function setQuickPressed(btn) {
+      [quickGreen, quickMagenta, quickWhite].forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+    }
+
+    async function loadImageBitmap(src) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth || img.width;
+      c.height = img.naturalHeight || img.height;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+      return { canvas: c, ctx, width: c.width, height: c.height };
+    }
+
+    function applyColorKeyToImageData(imageData, keyRgb, tol01, soft01) {
+      // Distance in RGB space (0..~441). We treat tolerance as a “fully transparent” radius,
+      // and soft edge as a fade band beyond that.
+      const tol = tol01 * 240;       // ~0..240 (roughly matches “feels right” for UI 0..100)
+      const soft = soft01 * 260;     // ~0..260 (fade band)
+      const d0 = tol;
+      const d1 = tol + soft;
+
+      const { data } = imageData;
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        const dr = r - keyRgb.r, dg = g - keyRgb.g, db = b - keyRgb.b;
+        const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+
+        let keep;
+        if (soft <= 1e-6) {
+          keep = dist > d0 ? 1 : 0;
+        } else {
+          keep = clamp01((dist - d0) / Math.max(1e-6, (d1 - d0)));
+        }
+        // Multiply existing alpha by keep factor (so you can key an already-alpha image too).
+        data[i + 3] = Math.round(data[i + 3] * keep);
+      }
+      return imageData;
+    }
+
+    function applyEdgeRecoveryToImageData(imageData, amount01) {
+      const { data } = imageData;
+      // Push semi-transparent pixels toward opaque; leave fully transparent and fully opaque alone.
+      for (let i = 0; i < data.length; i += 4) {
+        const a = data[i + 3];
+        if (a === 0 || a === 255) continue;
+        const t = amount01; // 0..1
+        const boosted = a + (255 - a) * (t * 0.85);
+        data[i + 3] = Math.max(0, Math.min(255, Math.round(boosted)));
+      }
+      return imageData;
+    }
+
+    async function renderProcessed(src, processor) {
+      const { canvas, ctx, width, height } = await loadImageBitmap(src);
+      const imageData = ctx.getImageData(0, 0, width, height);
+      const out = processor(imageData);
+      ctx.putImageData(out, 0, 0);
+      return canvas.toDataURL('image/png');
+    }
+
+    drop.addEventListener('click', () => fileInput.click());
+    drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+
+    ['dragenter', 'dragover'].forEach((ev) => {
+      drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('drag'); });
+    });
+    ['dragleave', 'drop'].forEach((ev) => {
+      drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('drag'); });
+    });
+    drop.addEventListener('drop', (e) => {
+      const f = e.dataTransfer.files?.[0];
+      if (f && f.type.startsWith('image/')) loadFile(f);
+    });
+
+    fileInput.addEventListener('change', () => {
+      const f = fileInput.files?.[0];
+      if (f) loadFile(f);
+    });
+
+    function loadFile(file) {
+      const r = new FileReader();
+      r.onload = () => {
+        dataUrl = r.result;
+        imgIn.src = dataUrl;
+        previewPanel.style.display = 'block';
+        toolsPanel.style.display = 'block';
+        imgOut.removeAttribute('src');
+        dl.style.display = 'none';
+        goBtn.disabled = false;
+        aiRemoveBtn.disabled = false;
+        rmStandardBtn.disabled = false;
+        applyKeyBtn.disabled = false;
+        aiReapplyBtn.disabled = true;
+        aiBaseDataUrl = null;
+        setUndo(null);
+        setSampling(false);
+        setQuickPressed(quickGreen);
+        syncHexInputs('color');
+        setStatus('', '');
+      };
+      r.readAsDataURL(file);
+    }
+
+    clearBtn.addEventListener('click', () => {
+      dataUrl = null;
+      fileInput.value = '';
+      goBtn.disabled = true;
+      aiRemoveBtn.disabled = true;
+      rmStandardBtn.disabled = true;
+      applyKeyBtn.disabled = true;
+      aiReapplyBtn.disabled = true;
+      previewPanel.style.display = 'none';
+      toolsPanel.style.display = 'none';
+      imgIn.removeAttribute('src');
+      imgOut.removeAttribute('src');
+      dl.style.display = 'none';
+      aiBaseDataUrl = null;
+      setUndo(null);
+      setSampling(false);
+      setStatus('', '');
+    });
+
+    function setRanges() {
+      tolVal.textContent = String(tol.value);
+      softVal.textContent = String(soft.value);
+      edgeVal.textContent = String(edge.value);
+    }
+    [tol, soft, edge].forEach((el) => el.addEventListener('input', setRanges));
+    setRanges();
+
+    keyColor.addEventListener('input', () => {
+      syncHexInputs('color');
+      setSampling(false);
+      setQuickPressed(null);
+    });
+    keyHex.addEventListener('input', () => {
+      const rgb = hexToRgb(keyHex.value);
+      if (rgb) {
+        keyColor.value = rgbToHex(rgb);
+      }
+      setSampling(false);
+      setQuickPressed(null);
+    });
+
+    function setKeyHex(hex) {
+      keyHex.value = String(hex).toUpperCase();
+      syncHexInputs('hex');
+    }
+
+    quickGreen.addEventListener('click', () => { setSampling(false); setQuickPressed(quickGreen); setKeyHex('#00FF00'); });
+    quickMagenta.addEventListener('click', () => { setSampling(false); setQuickPressed(quickMagenta); setKeyHex('#FF00FF'); });
+    quickWhite.addEventListener('click', () => { setSampling(false); setQuickPressed(quickWhite); setKeyHex('#FFFFFF'); });
+    quickSample.addEventListener('click', () => { setQuickPressed(null); setSampling(!isSampling); });
+
+    imgIn.addEventListener('click', async (e) => {
+      if (!isSampling || !dataUrl) return;
+      try {
+        const rect = imgIn.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width;
+        const y = (e.clientY - rect.top) / rect.height;
+        const { canvas, ctx, width, height } = await loadImageBitmap(dataUrl);
+        const px = Math.max(0, Math.min(width - 1, Math.round(x * (width - 1))));
+        const py = Math.max(0, Math.min(height - 1, Math.round(y * (height - 1))));
+        const d = ctx.getImageData(px, py, 1, 1).data;
+        const picked = { r: d[0], g: d[1], b: d[2] };
+        setKeyHex(rgbToHex(picked));
+        setSampling(false);
+        setStatus('ok', 'Picked key color ' + rgbToHex(picked));
+      } catch (err) {
+        setStatus('err', err?.message || String(err));
+      }
+    });
+
+    undoBtn.addEventListener('click', () => {
+      if (!undoDataUrl) return;
+      const current = imgOut.getAttribute('src');
+      imgOut.src = undoDataUrl;
+      dl.href = undoDataUrl;
+      dl.style.display = 'inline-flex';
+      setUndo(current);
+      setStatus('ok', 'Reverted last change.');
+    });
+
+    async function applyColorKeyFromSource(sourceDataUrl, keyHexValue) {
+      const rgb = hexToRgb(keyHexValue);
+      if (!rgb) throw new Error('Invalid hex color. Use #RRGGBB.');
+      const tol01 = Number(tol.value) / 100;
+      const soft01 = Number(soft.value) / 100;
+      return await renderProcessed(sourceDataUrl, (imageData) => applyColorKeyToImageData(imageData, rgb, tol01, soft01));
+    }
+
+    rmStandardBtn.addEventListener('click', async () => {
+      if (!dataUrl) return;
+      rmStandardBtn.disabled = true;
+      applyKeyBtn.disabled = true;
+      setStatus('work', 'Removing standard backdrop…');
+      try {
+        setKeyHex('#00FF00');
+        const prev = imgOut.getAttribute('src') || null;
+        const outUrl = await applyColorKeyFromSource(dataUrl, '#00FF00');
+        setResult(outUrl);
+        setUndo(prev);
+        aiBaseDataUrl = null;
+        aiReapplyBtn.disabled = true;
+        setStatus('ok', 'Done — removed #00FF00 backdrop.');
+      } catch (e) {
+        setStatus('err', e.message || String(e));
+      } finally {
+        rmStandardBtn.disabled = false;
+        applyKeyBtn.disabled = false;
+      }
+    });
+
+    applyKeyBtn.addEventListener('click', async () => {
+      if (!dataUrl) return;
+      applyKeyBtn.disabled = true;
+      rmStandardBtn.disabled = true;
+      setStatus('work', 'Applying color key…');
+      try {
+        const prev = imgOut.getAttribute('src') || null;
+        const outUrl = await applyColorKeyFromSource(dataUrl, keyHex.value);
+        setResult(outUrl);
+        setUndo(prev);
+        aiBaseDataUrl = null;
+        aiReapplyBtn.disabled = true;
+        setStatus('ok', 'Done — applied color key ' + keyHex.value.toUpperCase() + '.');
+      } catch (e) {
+        setStatus('err', e.message || String(e));
+      } finally {
+        applyKeyBtn.disabled = false;
+        rmStandardBtn.disabled = false;
+      }
+    });
+
+    async function runLocalAiRemove() {
+      if (!dataUrl) return;
+      aiRemoveBtn.disabled = true;
+      goBtn.disabled = true;
+      setStatus('work', 'Processing… (first run can take a minute while the model downloads)');
+      try {
+        const res = await fetch('/api/local/remove-background', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ imageDataUrl: dataUrl }),
+        });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(j.error || res.statusText);
+        if (!j.dataUrl) throw new Error('No image in response');
+
+        // Save raw AI output, then apply edge recovery locally.
+        aiBaseDataUrl = j.dataUrl;
+        const prev = imgOut.getAttribute('src') || null;
+        const amount01 = Number(edge.value) / 100;
+        const outUrl = await renderProcessed(aiBaseDataUrl, (imageData) => applyEdgeRecoveryToImageData(imageData, amount01));
+        setResult(outUrl);
+        setUndo(prev);
+        aiReapplyBtn.disabled = false;
+        setStatus('ok', 'Done — local model: ' + (j.model || 'Xenova/modnet'));
+      } catch (e) {
+        setStatus('err', e.message || String(e));
+      } finally {
+        aiRemoveBtn.disabled = false;
+        goBtn.disabled = false;
+      }
+    }
+
+    aiRemoveBtn.addEventListener('click', runLocalAiRemove);
+    goBtn.addEventListener('click', runLocalAiRemove);
+
+    aiReapplyBtn.addEventListener('click', async () => {
+      if (!aiBaseDataUrl) return;
+      aiReapplyBtn.disabled = true;
+      setStatus('work', 'Re-applying edge recovery…');
+      try {
+        const prev = imgOut.getAttribute('src') || null;
+        const amount01 = Number(edge.value) / 100;
+        const outUrl = await renderProcessed(aiBaseDataUrl, (imageData) => applyEdgeRecoveryToImageData(imageData, amount01));
+        setResult(outUrl);
+        setUndo(prev);
+        setStatus('ok', 'Updated edge recovery.');
+      } catch (e) {
+        setStatus('err', e.message || String(e));
+      } finally {
+        aiReapplyBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

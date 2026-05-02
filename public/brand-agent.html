@@ -1,0 +1,3238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brand Helper — Powered by MiniMax</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #0a0a0a;
+  --surface: #111111;
+  --surface2: #1a1a1a;
+  --surface3: #222222;
+  --border: #2a2a2a;
+  --border2: #333333;
+  --text: #f0ede6;
+  --muted: #666;
+  --muted2: #888;
+  --amber: #f0a500;
+  --amber2: #ffc040;
+  --amber-dim: rgba(240,165,0,0.1);
+  --green: #22c55e;
+  --green-dim: rgba(34,197,94,0.1);
+  --red: #ef4444;
+  --red-dim: rgba(239,68,68,0.1);
+  --blue: #3b82f6;
+  --blue-dim: rgba(59,130,246,0.1);
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  min-height: 100vh;
+  font-size: 14px;
+}
+
+.mono { font-family: 'DM Mono', monospace; }
+
+/* Layout */
+.shell { display: flex; height: 100vh; overflow: hidden; }
+
+/* Sidebar */
+.sidebar {
+  width: 220px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.logo {
+  padding: 20px 18px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-title {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.logo-sub {
+  font-size: 10px;
+  color: var(--amber);
+  letter-spacing: 0.1em;
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+.nav { padding: 12px 10px; flex: 1; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--muted2);
+  font-size: 13px;
+  font-weight: 500;
+  transition: all .15s;
+  margin-bottom: 2px;
+  border: 1px solid transparent;
+}
+.nav-item:hover { color: var(--text); background: var(--surface2); }
+.nav-item.active {
+  color: var(--amber);
+  background: var(--amber-dim);
+  border-color: rgba(240,165,0,0.2);
+}
+.nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+.sidebar-footer {
+  padding: 12px 10px;
+  border-top: 1px solid var(--border);
+}
+.api-status {
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+}
+.dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex-shrink: 0;
+}
+.dot.green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+
+/* Main */
+.main {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.topbar-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+.topbar-sub { font-size: 12px; color: var(--muted2); margin-top: 2px; }
+
+/* Screens */
+.screen { display: none; padding: 24px; flex: 1; }
+.screen.active { display: block; }
+
+/* Setup screen */
+.setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 700px; }
+.setup-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.setup-card.full { grid-column: 1 / -1; }
+.setup-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--amber);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.setup-desc { font-size: 12px; color: var(--muted2); margin-bottom: 12px; line-height: 1.5; }
+
+input[type="text"], input[type="password"], textarea, select {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  padding: 10px 12px;
+  outline: none;
+  transition: border-color .15s;
+}
+input:focus, textarea:focus {
+  border-color: var(--amber);
+}
+input::placeholder, textarea::placeholder { color: var(--muted); }
+textarea { resize: vertical; min-height: 80px; font-family: 'Syne', sans-serif; font-size: 13px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: var(--amber);
+  color: #000;
+  border-color: var(--amber);
+}
+.btn-primary:hover { background: var(--amber2); }
+.btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn-ghost {
+  background: transparent;
+  color: var(--muted2);
+  border-color: var(--border2);
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--border2); background: var(--surface2); }
+.btn-success {
+  background: var(--green-dim);
+  color: var(--green);
+  border-color: rgba(34,197,94,0.3);
+}
+.btn-success:hover { background: rgba(34,197,94,0.2); }
+.btn-danger {
+  background: var(--red-dim);
+  color: var(--red);
+  border-color: rgba(239,68,68,0.3);
+}
+.btn-danger:hover { background: rgba(239,68,68,0.2); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+
+/* Pipeline screen */
+.pipeline-layout { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+
+.idea-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.panel-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-bottom: 16px;
+  color: var(--muted2);
+  text-transform: uppercase;
+  font-size: 11px;
+}
+
+.stages-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stage-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color .2s;
+}
+.stage-card.active { border-color: var(--amber); }
+.stage-card.done { border-color: rgba(34,197,94,0.4); }
+.stage-card.locked { opacity: .5; }
+
+.stage-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+}
+.stage-num {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+  background: var(--surface3);
+  color: var(--muted2);
+  border: 1px solid var(--border2);
+}
+.stage-card.active .stage-num { background: var(--amber-dim); color: var(--amber); border-color: rgba(240,165,0,0.3); }
+.stage-card.done .stage-num { background: var(--green-dim); color: var(--green); border-color: rgba(34,197,94,0.3); }
+
+.stage-info { flex: 1; }
+.stage-name { font-size: 14px; font-weight: 600; }
+.stage-desc { font-size: 12px; color: var(--muted2); margin-top: 2px; }
+.stage-badge {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.badge-auto { background: var(--blue-dim); color: var(--blue); }
+.badge-approval { background: var(--amber-dim); color: var(--amber); }
+.badge-done { background: var(--green-dim); color: var(--green); }
+
+.stage-header-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.stage-approval-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted2);
+  user-select: none;
+  text-transform: uppercase;
+}
+.stage-approval-toggle:hover { color: var(--text); }
+.stage-approval-toggle input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--amber);
+  cursor: pointer;
+}
+
+.stage-body { padding: 0 16px 16px; display: none; }
+.stage-body.open { display: block; }
+
+/* Output blocks */
+.output-block {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.output-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.output-text { font-size: 13px; line-height: 1.6; color: var(--text); }
+.output-mono { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--amber); }
+
+.bullets-list { padding-left: 0; list-style: none; }
+.bullets-list li {
+  padding: 4px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  display: flex;
+  gap: 8px;
+  color: var(--text);
+}
+.bullets-list li::before { content: '—'; color: var(--amber); flex-shrink: 0; }
+
+.hooks-row { display: flex; flex-direction: column; gap: 6px; }
+.hook-item {
+  background: var(--surface3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Design image */
+.design-wrap {
+  background: repeating-conic-gradient(var(--surface3) 0% 25%, var(--surface2) 0% 50%) 50% / 14px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  text-align: center;
+  margin-bottom: 10px;
+}
+.design-img {
+  max-width: 100%;
+  max-height: 300px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  vertical-align: middle;
+}
+.design-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+  justify-content: center;
+}
+.bg-tools-panel {
+  text-align: left;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  max-width: 560px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.bg-tools-panel .bg-tools-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.bg-tools-panel label { display: block; margin-bottom: 4px; }
+.bg-tools-panel .range-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.bg-tools-panel .range-row input[type="range"] { flex: 1; min-width: 80px; }
+.design-img.design-img--pick {
+  cursor: crosshair;
+  outline: 2px dashed var(--amber);
+  outline-offset: 2px;
+}
+.design-placeholder {
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 13px;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Loading */
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border2);
+  border-top-color: var(--amber);
+  border-radius: 50%;
+  animation: spin .6s linear infinite;
+  display: inline-block;
+}
+.spinner.spinner-sm {
+  width: 14px; height: 14px;
+  border-width: 2px;
+  flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-bar {
+  height: 2px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.loading-bar-inner {
+  height: 100%;
+  background: var(--amber);
+  border-radius: 99px;
+  animation: load 1.5s ease-in-out infinite;
+}
+@keyframes load {
+  0% { width: 0%; margin-left: 0; }
+  50% { width: 60%; margin-left: 20%; }
+  100% { width: 0%; margin-left: 100%; }
+}
+
+.status-msg {
+  font-size: 12px;
+  color: var(--muted2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+/* Trend screen */
+.trends-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.trend-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  transition: all .15s;
+  position: relative;
+}
+.trend-card:hover { border-color: var(--amber); background: var(--surface2); }
+.trend-card.selected { border-color: var(--amber); background: var(--amber-dim); }
+.trend-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.trend-why { font-size: 12px; color: var(--muted2); line-height: 1.5; margin-bottom: 8px; }
+.trend-audience {
+  font-size: 10px;
+  padding: 3px 8px;
+  background: var(--surface3);
+  border-radius: 99px;
+  color: var(--muted2);
+  display: inline-block;
+}
+.trend-check {
+  position: absolute;
+  top: 12px; right: 12px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--amber);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #000;
+  font-weight: 700;
+}
+.trend-hunt-meta {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.trend-hunt-meta .output-label { margin-top: 0; }
+.trend-source-list { margin: 0.35rem 0 0; padding-left: 1.15rem; line-height: 1.65; font-size: 13px; }
+.trend-source-list a { color: var(--amber); word-break: break-all; }
+.trend-card.selected .trend-check { display: flex; }
+
+/* Products list */
+.products-table {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.products-table-header {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr 1fr minmax(168px, auto);
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.product-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr 1fr minmax(168px, auto);
+  gap: 8px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+  transition: background .15s;
+  cursor: pointer;
+}
+.product-row-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; }
+.product-row-actions .btn-dl {
+  font-size: 11px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: var(--amber-dim);
+  color: var(--amber);
+  cursor: pointer;
+  font-weight: 600;
+}
+.product-row-actions .btn-dl:hover { border-color: var(--amber); color: #fcd34d; }
+.product-row-actions .btn-dl:disabled { opacity: 0.45; cursor: not-allowed; }
+.product-row-actions .btn-delete {
+  font-size: 11px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(239,68,68,0.35);
+  background: var(--red-dim);
+  color: #f87171;
+  cursor: pointer;
+  font-weight: 600;
+}
+.product-row-actions .btn-delete:hover { border-color: rgba(239,68,68,0.55); color: #fca5a5; }
+.product-row:last-child { border-bottom: none; }
+.product-row:hover { background: var(--surface2); }
+.product-name { font-size: 13px; font-weight: 500; }
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  font-weight: 500;
+}
+.pill-draft { background: var(--surface3); color: var(--muted2); }
+.pill-copy { background: var(--blue-dim); color: var(--blue); }
+.pill-design { background: var(--amber-dim); color: var(--amber); }
+.pill-live { background: var(--green-dim); color: var(--green); }
+
+/* Product download modal */
+.dl-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+.dl-modal-overlay.dl-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.dl-modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: min(92vh, 900px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+  transform: translateY(12px) scale(0.98);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dl-modal-overlay.dl-open .dl-modal {
+  transform: translateY(0) scale(1);
+}
+.dl-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.dl-modal-title { font-size: 17px; font-weight: 600; margin: 0; }
+.dl-modal-close {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: var(--surface3);
+  color: var(--muted2);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.dl-modal-close:hover { background: var(--border2); color: var(--text); }
+.dl-modal-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+.dl-modal-foot {
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+}
+.dl-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.dl-pill {
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--muted2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.dl-pill:hover { border-color: var(--border2); color: var(--text); }
+.dl-pill.dl-pill-active {
+  border-color: var(--amber);
+  background: var(--amber-dim);
+  color: var(--amber);
+}
+.dl-canvas-wrap {
+  margin-top: 14px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: repeating-conic-gradient(var(--surface3) 0% 25%, var(--surface2) 0% 50%) 50% / 12px 12px;
+  touch-action: none;
+}
+.dl-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  vertical-align: middle;
+  cursor: crosshair;
+}
+.dl-canvas-wrap.dl-canvas-locked canvas { cursor: default; }
+.dl-hint {
+  font-size: 12px;
+  color: var(--muted2);
+  line-height: 1.5;
+  margin-top: 8px;
+}
+.dl-loading {
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--muted2);
+  font-size: 13px;
+}
+
+/* Divider */
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+/* Action row */
+.action-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+/* Alert */
+.alert {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.alert-warn { background: var(--amber-dim); border: 1px solid rgba(240,165,0,0.2); color: #c88a00; }
+.alert-success { background: var(--green-dim); border: 1px solid rgba(34,197,94,0.2); color: var(--green); }
+.alert-error { background: var(--red-dim); border: 1px solid rgba(239,68,68,0.2); color: var(--red); }
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--muted);
+}
+.empty-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-title { font-size: 16px; font-weight: 600; color: var(--muted2); margin-bottom: 6px; }
+.empty-desc { font-size: 13px; line-height: 1.5; }
+
+.section-divider {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin: 20px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.mb8 { margin-bottom: 8px; }
+.mb12 { margin-bottom: 12px; }
+.mb16 { margin-bottom: 16px; }
+.mt8 { margin-top: 8px; }
+.mt12 { margin-top: 12px; }
+.flex-row { display: flex; align-items: center; gap: 8px; }
+.text-muted { color: var(--muted2); }
+.text-amber { color: var(--amber); }
+.text-green { color: var(--green); }
+.text-sm { font-size: 12px; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-title">Brand Helper</div>
+    <div class="logo-sub">AI-ASSISTED · YOU APPROVE</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" onclick="showScreen('setup')" id="nav-setup">
+      <span class="nav-icon">⚙</span> Setup
+    </div>
+    <div class="nav-item" onclick="showScreen('trends')" id="nav-trends">
+      <span class="nav-icon">↗</span> Trend Hunter
+    </div>
+    <div class="nav-item" onclick="showScreen('pipeline')" id="nav-pipeline">
+      <span class="nav-icon">◈</span> Pipeline
+    </div>
+    <div class="nav-item" onclick="showScreen('products')" id="nav-products">
+      <span class="nav-icon">▦</span> Products
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="api-status">
+      <div class="dot" id="status-dot"></div>
+      <span id="status-text">No API key set</span>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="main">
+
+  <!-- Setup Screen -->
+  <div id="screen-setup" class="screen active">
+    <div class="topbar" style="position:static; margin: -24px -24px 24px; padding: 16px 24px;">
+      <div>
+        <div class="topbar-title">Setup</div>
+        <div class="topbar-sub">MiniMax &amp; Tavily: paste below (stored in this browser) or set keys in <span class="mono">.env</span>. Brand kit saves on the server.</div>
+      </div>
+    </div>
+
+    <div class="setup-grid">
+      <div class="setup-card full" id="server-status-card">
+        <div class="setup-label">🔒 Server</div>
+        <div class="setup-desc">Run <span class="mono">npm start</span> and open this app from the server URL (not file://). For production, prefer <span class="mono">MINIMAX_API_KEY</span> in <span class="mono">.env</span>; the field below is for local use and sends your key to this server only.</div>
+        <div id="health-chips" class="mt8 text-sm text-muted">Loading status…</div>
+      </div>
+
+      <div class="setup-card full">
+        <div class="setup-label">⚡ MiniMax API key</div>
+        <div class="setup-desc">Use your <strong>Token Plan</strong> API key from <a href="https://platform.minimax.io/user-center/payment/token-plan" target="_blank" rel="noopener noreferrer" style="color:var(--amber)">Account → Token Plan</a> (not the pay-as-you-go Open Platform key — they are <a href="https://platform.minimax.io/docs/token-plan/faq#api-key-interchangeable" target="_blank" rel="noopener noreferrer" style="color:var(--amber)">not interchangeable</a>). Saved in this browser; sent as <span class="mono">X-MiniMax-Key</span>.</div>
+        <input type="password" id="minimax-key" placeholder="MiniMax API key (or leave empty if set in .env)" autocomplete="off">
+        <div id="minimax-plan-hint" class="mt8 text-sm text-muted" style="line-height:1.5"></div>
+      </div>
+
+      <div class="setup-card full">
+        <div class="setup-label">🔎 Tavily API key (Trend Hunter web context)</div>
+        <div class="setup-desc">Optional live web snippets for <strong>Trend Hunter</strong> only. Get a key at <a href="https://tavily.com" target="_blank" rel="noopener noreferrer" style="color:var(--amber)">tavily.com</a>. Saved in this browser; sent as <span class="mono">X-Tavily-Key</span> (or set <span class="mono">TAVILY_API_KEY</span> in <span class="mono">.env</span>). Server can disable browser keys with <span class="mono">ALLOW_CLIENT_TAVILY_KEY=false</span>.</div>
+        <input type="password" id="tavily-key" placeholder="Tavily API key (optional — or use TAVILY_API_KEY in .env)" autocomplete="off">
+      </div>
+
+      <div class="setup-card full">
+        <div class="setup-label">MiniMax Token Plan (official)</div>
+        <p class="setup-desc" style="margin-bottom:10px">Summarized from the <a href="https://platform.minimax.io/docs/token-plan/intro" target="_blank" rel="noopener noreferrer" style="color:var(--amber)">Token Plan overview</a> and <a href="https://platform.minimax.io/docs/token-plan/faq" target="_blank" rel="noopener noreferrer" style="color:var(--amber)">FAQ</a>. Exact numbers depend on your tier.</p>
+        <ul style="margin:0;padding-left:18px;font-size:12px;color:var(--muted2);line-height:1.65;list-style:disc">
+          <li><strong>Text (M2.7):</strong> Request quota in a <strong>5-hour rolling</strong> window (e.g. Plus Standard: 4,500 requests / 5 hrs). Resets as the window slides — not calendar daily.</li>
+          <li><strong>Non-text (image-01, Speech 2.8, video, music):</strong> Separate <strong>daily</strong> quotas that reset each day (e.g. Plus includes image-01 and Speech 2.8 with per-day caps — see pricing table in the intro).</li>
+          <li><strong>High-Speed plans:</strong> Optional <span class="mono">MiniMax-M2.7-highspeed</span> for faster TPS; same capabilities as M2.7 per FAQ.</li>
+          <li><strong>Production:</strong> Token Plan targets interactive dev use; pay-as-you-go keys are recommended for heavy production per FAQ.</li>
+        </ul>
+      </div>
+
+      <div class="setup-card full">
+        <div class="setup-label">Web search &amp; image MCP (Cursor / IDE)</div>
+        <p class="setup-desc" style="margin-bottom:10px">Token Plan includes <strong>web_search</strong> and <strong>understand_image</strong> via the official MCP server — not the same as this app’s HTTP routes. Configure it in Cursor (or Claude Code, OpenCode) per the <a href="https://platform.minimax.io/docs/token-plan/mcp-guide" target="_blank" rel="noopener noreferrer" style="color:var(--amber)">Web Search &amp; Image Understanding MCP guide</a>.</p>
+        <ul style="margin:0;padding-left:18px;font-size:12px;color:var(--muted2);line-height:1.65;list-style:disc">
+          <li><strong>web_search(query)</strong> — live search results in the IDE.</li>
+          <li><strong>understand_image(prompt, image_url)</strong> — analysis from URL or path (JPEG/PNG/GIF/WebP, max 20MB).</li>
+          <li><strong>This app (helper, not autopilot):</strong> Trend Hunter uses MiniMax text + optional Tavily (paste key in Setup or <span class="mono">TAVILY_API_KEY</span> in <span class="mono">.env</span>) for web snippets; design stage uses API <strong>vision</strong> (multimodal chat). Optional <span class="mono">REMOVEBG_API_KEY</span> enables cloud <strong>remove.bg</strong> on the design step. <strong>Local background removal</strong> uses ONNX on your CPU — open <a href="/bg-remover/" style="color:var(--amber)">/bg-remover/</a> or use <strong>Remove background (local AI)</strong>; models cache under <span class="mono">.cache/huggingface-transformers</span>. Use MCP in Cursor when you want MiniMax’s bundled search/image tools alongside this app.</li>
+        </ul>
+      </div>
+
+      <div class="setup-card full">
+        <div class="setup-label">🎨 Brand Kit</div>
+        <div class="setup-desc">Saved on the server (data/settings.json). Used for every prompt.</div>
+        <textarea id="brand-voice" placeholder="Describe your brand voice and style. E.g: Bold, funny, meme-heavy. Target: 18-28 Gen Z who love internet culture. Tone: irreverent, never corporate. Avoid: political topics, NSFW. Price range: $28-45."></textarea>
+      </div>
+
+      <div class="setup-card full">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <div class="setup-label" style="margin-bottom: 4px;">Ready to build?</div>
+            <div class="text-sm text-muted">Enter MiniMax (and optional Tavily) above, or rely on <span class="mono">.env</span>, then save.</div>
+          </div>
+          <button class="btn btn-primary" onclick="saveSetup()">Save & Start →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trend Hunter Screen -->
+  <div id="screen-trends" class="screen">
+    <div class="topbar" style="position:static; margin: -24px -24px 24px; padding: 16px 24px;">
+      <div>
+        <div class="topbar-title">Trend Hunter</div>
+        <div class="topbar-sub" id="trends-sub">Suggestions only — send what you like to the pipeline</div>
+      </div>
+      <button class="btn btn-primary" onclick="runTrendHunt()" id="trend-btn">Run trend hunt</button>
+    </div>
+
+    <div id="trend-loading" style="display:none;" class="mb16">
+      <div class="loading-bar"><div class="loading-bar-inner"></div></div>
+      <div class="status-msg"><div class="spinner"></div> <span id="trend-loading-msg">MiniMax is scanning trends and filtering for clothing opportunities...</span></div>
+    </div>
+
+    <div id="trend-results">
+      <div class="empty-state">
+        <div class="empty-icon">↗</div>
+        <div class="empty-title">No trends yet</div>
+        <div class="empty-desc">Click "Run trend hunt" to scan for today's meme and clothing opportunities</div>
+      </div>
+    </div>
+
+    <div id="trend-actions" style="display:none;" class="mt12">
+      <div class="divider"></div>
+      <button class="btn btn-primary" onclick="sendToPipeline()">Send selected to pipeline →</button>
+    </div>
+  </div>
+
+  <!-- Pipeline Screen -->
+  <div id="screen-pipeline" class="screen">
+    <div class="topbar" style="position:static; margin: -24px -24px 24px; padding: 16px 24px;">
+      <div>
+        <div class="topbar-title">Pipeline</div>
+        <div class="topbar-sub" id="pipeline-sub">AI drafts each step — you edit and approve before publish</div>
+      </div>
+    </div>
+
+    <div class="pipeline-layout">
+
+      <!-- Left: idea input -->
+      <div>
+        <div class="idea-panel mb12">
+          <div class="panel-title">Your idea</div>
+          <textarea id="idea-input" placeholder="Type a trend idea or meme concept e.g. 'nobody asked — sarcastic Gen Z humor for tees'" rows="3" class="mb12"></textarea>
+          <button class="btn btn-primary" style="width:100%" onclick="startPipeline()">Generate draft →</button>
+        </div>
+
+        <div class="idea-panel" id="copy-editor" style="display:none;">
+          <div class="panel-title">Edit before approving</div>
+          <div class="mb8 text-sm text-muted">Product name</div>
+          <input type="text" id="edit-name" class="mb12">
+          <div class="mb8 text-sm text-muted">SEO description</div>
+          <textarea id="edit-seo" rows="3" class="mb12"></textarea>
+          <div class="mb8 text-sm text-muted">TikTok hooks</div>
+          <input type="text" id="edit-hook1" class="mb8" placeholder="Hook 1">
+          <input type="text" id="edit-hook2" class="mb8" placeholder="Hook 2">
+          <input type="text" id="edit-hook3" class="mb12" placeholder="Hook 3">
+          <button class="btn btn-success" style="width:100%" onclick="approveCopy()">✓ Approve copy → generate design</button>
+          <button class="btn btn-danger btn-sm mt8" style="width:100%" onclick="rejectCopy()">↺ Regenerate copy</button>
+        </div>
+
+        <div class="idea-panel" id="design-prompt-block" style="display:none;">
+          <div class="panel-title">Design prompt (MiniMax image)</div>
+          <p class="text-sm text-muted mb8">Used for the first render and for <strong>Regenerate design</strong>. Edit anytime; then enhance or regenerate.</p>
+          <textarea id="edit-design-prompt" rows="6" class="mb8" placeholder="Populated when copy is generated — or paste your own"></textarea>
+          <label class="text-sm mb8" style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;line-height:1.45">
+            <input type="checkbox" id="solid-chroma-bg-pref" checked style="margin-top:3px">
+            <span><strong>Flat solid backdrop (standard)</strong> — asks MiniMax for a single flat green screen <span class="mono">#00FF00</span> filling only the empty area <em>behind</em> the art (app default for one-click background removal). That exact color must <strong>not</strong> appear in the subject, text, or any foreground detail; if it does, color key will remove those pixels too.</span>
+          </label>
+          <button type="button" id="btn-enhance-design-prompt" class="btn btn-ghost btn-sm" style="width:100%" onclick="void enhanceDesignPrompt()">✨ Enhance prompt with AI</button>
+        </div>
+
+        <div class="idea-panel" id="design-editor" style="display:none;">
+          <div class="panel-title">Design approval</div>
+          <div id="design-preview-small"></div>
+          <button class="btn btn-success" style="width:100%" onclick="approveDesign()">✓ Approve design → publish</button>
+          <button class="btn btn-danger btn-sm mt8" style="width:100%" onclick="rejectDesign()">↺ Regenerate design</button>
+          <div class="divider" style="margin-top:16px"></div>
+          <div class="panel-title" style="margin-top:12px">Image understanding (M2.7)</div>
+          <p class="text-sm text-muted mb8">Multimodal chat on your design (HTTPS or data URL).</p>
+          <textarea id="vision-question" rows="2" placeholder="e.g. Is this readable at pocket size? Any contrast issues?"></textarea>
+          <button type="button" class="btn btn-ghost btn-sm mt8" style="width:100%" onclick="analyzeDesignVision()">Ask MiniMax about this design →</button>
+          <div id="vision-output" class="mt8 text-sm output-text" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- Right: stages -->
+      <div class="stages-panel" id="stages-panel">
+
+        <div class="stage-card locked" id="stage1">
+          <div class="stage-header">
+            <div class="stage-num">1</div>
+            <div class="stage-info">
+              <div class="stage-name">Generate product copy</div>
+              <div class="stage-desc">Name, bullets, SEO, TikTok hooks</div>
+            </div>
+            <span class="stage-badge badge-auto">AUTO</span>
+          </div>
+          <div class="stage-body" id="stage1-body"></div>
+        </div>
+
+        <div class="stage-card locked" id="stage2">
+          <div class="stage-header">
+            <div class="stage-num">★</div>
+            <div class="stage-info">
+              <div class="stage-name">Approve copy</div>
+              <div class="stage-desc">Review and edit before design</div>
+            </div>
+            <div class="stage-header-actions">
+              <label class="stage-approval-toggle" title="When on, continues to design without manual approve">
+                <input type="checkbox" id="auto-approve-copy" onchange="onAutoApproveToggle()">
+                <span>Auto</span>
+              </label>
+              <span class="stage-badge badge-approval" id="badge-stage2">YOUR CALL</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-card locked" id="stage3">
+          <div class="stage-header">
+            <div class="stage-num">2</div>
+            <div class="stage-info">
+              <div class="stage-name">Generate design</div>
+              <div class="stage-desc">MiniMax image model creates the graphic</div>
+            </div>
+            <span class="stage-badge badge-auto">AUTO</span>
+          </div>
+          <div class="stage-body" id="stage3-body"></div>
+        </div>
+
+        <div class="stage-card locked" id="stage4">
+          <div class="stage-header">
+            <div class="stage-num">★</div>
+            <div class="stage-info">
+              <div class="stage-name">Approve design</div>
+              <div class="stage-desc">Quick visual check before it goes live</div>
+            </div>
+            <div class="stage-header-actions">
+              <label class="stage-approval-toggle" title="When on, publishes right after the image is ready">
+                <input type="checkbox" id="auto-approve-design" onchange="onAutoApproveToggle()">
+                <span>Auto</span>
+              </label>
+              <span class="stage-badge badge-approval" id="badge-stage4">YOUR CALL</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-card locked" id="stage5">
+          <div class="stage-header">
+            <div class="stage-num">3</div>
+            <div class="stage-info">
+              <div class="stage-name">Publish Printful (+ optional Shopify)</div>
+              <div class="stage-desc">Printful sync from your design (or Shopify draft for a hosted image URL)</div>
+            </div>
+            <span class="stage-badge badge-auto">AUTO</span>
+          </div>
+          <div class="stage-body" id="stage5-body"></div>
+        </div>
+
+        <div class="stage-card locked" id="stage6">
+          <div class="stage-header">
+            <div class="stage-num">4</div>
+            <div class="stage-info">
+              <div class="stage-name">Draft TikTok content</div>
+              <div class="stage-desc">Caption + hashtags queued in Buffer</div>
+            </div>
+            <span class="stage-badge badge-auto">AUTO</span>
+          </div>
+          <div class="stage-body" id="stage6-body"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Products Screen -->
+  <div id="screen-products" class="screen">
+    <div class="topbar" style="position:static; margin: -24px -24px 24px; padding: 16px 24px;">
+      <div>
+        <div class="topbar-title">Products</div>
+        <div class="topbar-sub" id="products-count">No products yet</div>
+      </div>
+      <button class="btn btn-ghost" onclick="showScreen('pipeline')">+ New product</button>
+    </div>
+    <div id="products-list">
+      <div class="empty-state">
+        <div class="empty-icon">▦</div>
+        <div class="empty-title">No products yet</div>
+        <div class="empty-desc">Run the pipeline to start creating products</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<!-- Download design (products): size + crop -->
+<div id="product-dl-modal" class="dl-modal-overlay" aria-hidden="true">
+  <div class="dl-modal" role="dialog" aria-modal="true" aria-labelledby="product-dl-title" onclick="event.stopPropagation()">
+    <div class="dl-modal-head">
+      <div>
+        <h2 class="dl-modal-title" id="product-dl-title">Download design</h2>
+        <p class="text-sm text-muted mb0" id="product-dl-sub" style="margin-top:6px;line-height:1.45"></p>
+      </div>
+      <button type="button" class="dl-modal-close" id="product-dl-close" aria-label="Close">×</button>
+    </div>
+    <div class="dl-modal-body" id="product-dl-body">
+      <div class="dl-loading" id="product-dl-loading">Loading image…</div>
+      <div id="product-dl-editor" style="display:none">
+        <div class="output-label">Output size</div>
+        <div class="dl-pill-row" id="product-dl-size-pills"></div>
+        <div id="product-dl-custom-wrap" class="mt8" style="display:none">
+          <span class="text-sm text-muted">Max box (px) — image keeps aspect ratio inside:</span>
+          <div class="mt8" style="display:flex;align-items:center;flex-wrap:wrap;gap:10px">
+            <label class="text-sm">W <input type="number" id="product-dl-cw" min="64" max="8192" value="1024" class="mono" style="width:88px;padding:6px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface2)"></label>
+            <label class="text-sm">H <input type="number" id="product-dl-ch" min="64" max="8192" value="1024" class="mono" style="width:88px;padding:6px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface2)"></label>
+          </div>
+        </div>
+        <div class="output-label mt12">Crop</div>
+        <div class="dl-pill-row" id="product-dl-crop-pills"></div>
+        <p class="dl-hint" id="product-dl-crop-hint">Drag corners or edges to adjust. Drag inside to move. Scroll wheel shrinks or grows the crop (centered).</p>
+        <div class="dl-canvas-wrap" id="product-dl-canvas-wrap">
+          <canvas id="product-dl-canvas" width="400" height="400"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="dl-modal-foot">
+      <span class="text-sm text-muted" id="product-dl-dims" style="margin-right:auto"></span>
+      <button type="button" class="btn btn-ghost btn-sm" id="product-dl-cancel">Cancel</button>
+      <button type="button" class="btn btn-primary" id="product-dl-go" disabled>Download PNG</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const LS_MINIMAX_KEY = 'brand-agent-minimax-key';
+const LS_TAVILY_KEY = 'brand-agent-tavily-key';
+const LS_AUTO_APPROVE_COPY = 'brand-agent-auto-approve-copy';
+const LS_AUTO_APPROVE_DESIGN = 'brand-agent-auto-approve-design';
+
+/** Standard green-screen hex for generation + one-click color key (must match prompt suffix). */
+const STANDARD_CHROMA_HEX = '#00FF00';
+
+let config = { brandVoice: '' };
+let products = [];
+let trends = [];
+let selectedTrends = [];
+/** Full `/api/trends` metadata: tools, Tavily sources, timestamps (see `trendHunt` in response). */
+let lastTrendHuntMeta = null;
+let currentProduct = null;
+let health = {};
+
+/** Undo stack for design image edits (chroma key, AI removal). */
+let designImageHistory = [];
+let designImageHistIdx = -1;
+let bgChromaPickMode = false;
+
+function cfg(k) { return document.getElementById(k)?.value?.trim() || ''; }
+
+function getMinimaxKey() {
+  return localStorage.getItem(LS_MINIMAX_KEY) || cfg('minimax-key') || '';
+}
+
+function getTavilyKey() {
+  return localStorage.getItem(LS_TAVILY_KEY) || cfg('tavily-key') || '';
+}
+
+function hasTavilyKeyForTrends() {
+  if (health.tavily) return true;
+  const allow = health.clientTavilyKeyAllowed !== false;
+  return Boolean(allow && getTavilyKey());
+}
+
+function hasMiniMaxKey() {
+  if (health.minimax) return true;
+  const allowClient = health.clientMinimaxKeyAllowed !== false;
+  return Boolean(allowClient && getMinimaxKey());
+}
+
+function apiHeaders() {
+  const h = { 'Content-Type': 'application/json' };
+  const mx = getMinimaxKey();
+  if (mx) h['X-MiniMax-Key'] = mx;
+  const tv = getTavilyKey();
+  if (tv) h['X-Tavily-Key'] = tv;
+  return h;
+}
+
+async function apiGet(path) {
+  const r = await fetch(path, { headers: apiHeaders() });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+
+async function apiPost(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: apiHeaders(), body: JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+
+async function apiPut(path, body) {
+  const r = await fetch(path, { method: 'PUT', headers: apiHeaders(), body: JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+
+async function apiDelete(path) {
+  const r = await fetch(path, { method: 'DELETE', headers: apiHeaders() });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+
+function esc(s) {
+  if (s == null) return '';
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function escAttr(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;');
+}
+
+async function fetchHealth() {
+  try {
+    health = await apiGet('/api/health');
+    const chips = [];
+    const allowClient = health.clientMinimaxKeyAllowed !== false;
+    const mxOk = health.minimax || (allowClient && getMinimaxKey());
+    chips.push(mxOk ? '✓ MiniMax' : '✗ MiniMax');
+    chips.push(health.shopify ? '✓ Shopify' : '— Shopify');
+    chips.push(health.printful ? '✓ Printful' : '— Printful');
+    chips.push(health.buffer ? '✓ Buffer' : '— Buffer');
+    const tavilyOk = hasTavilyKeyForTrends();
+    chips.push(tavilyOk ? '✓ Tavily (trends)' : '— Tavily');
+    chips.push(health.removeBg ? '✓ remove.bg' : '— remove.bg');
+    chips.push(health.localBgRemoval ? '✓ Local BG tool' : '— Local BG');
+    document.getElementById('health-chips').innerHTML = chips.map(c => `<span style="margin-right:12px">${esc(c)}</span>`).join('');
+    const sub = document.getElementById('trends-sub');
+    if (sub) {
+      sub.textContent = tavilyOk
+        ? 'Suggestions only — MiniMax + Tavily (server .env and/or Setup key); send picks to Pipeline'
+        : 'Suggestions only — MiniMax only; add Tavily in Setup or TAVILY_API_KEY in .env for live web';
+    }
+    const hint = document.getElementById('minimax-plan-hint');
+    if (hint && health.minimaxTextModel) {
+      hint.textContent =
+        'Server models — text: ' +
+        health.minimaxTextModel +
+        ', image: ' +
+        (health.minimaxImageModel || 'image-01') +
+        ', TTS: ' +
+        (health.minimaxTtsModel || 'speech-2.8-hd') +
+        ' (voice ' +
+        (health.minimaxTtsVoiceId || '') +
+        '). If TTS fails, set MINIMAX_TTS_URL to https://api.minimax.io/v1/t2a_v2 in .env.';
+    }
+  } catch (e) {
+    document.getElementById('health-chips').innerHTML = `<div class="alert alert-error">Cannot reach API: ${esc(e.message)}. Start the server with npm start.</div>`;
+  }
+}
+
+async function loadProducts() {
+  try {
+    const data = await apiGet('/api/products');
+    products = data.products || [];
+  } catch {
+    products = [];
+  }
+}
+
+async function saveSetup() {
+  const voice = cfg('brand-voice');
+  const mx = cfg('minimax-key');
+  if (mx) localStorage.setItem(LS_MINIMAX_KEY, mx);
+  else localStorage.removeItem(LS_MINIMAX_KEY);
+  const tv = cfg('tavily-key');
+  if (tv) localStorage.setItem(LS_TAVILY_KEY, tv);
+  else localStorage.removeItem(LS_TAVILY_KEY);
+  try {
+    await apiPut('/api/settings', { brandVoice: voice });
+    config.brandVoice = voice;
+  } catch (e) {
+    alert('Save failed: ' + e.message);
+    return;
+  }
+  await fetchHealth();
+  updateStatus();
+  showScreen('trends');
+}
+
+function updateStatus() {
+  const dot = document.getElementById('status-dot');
+  const txt = document.getElementById('status-text');
+  const ok = hasMiniMaxKey();
+  if (ok) {
+    dot.className = 'dot green';
+    txt.textContent = 'Server ready';
+  } else {
+    dot.className = 'dot';
+    txt.textContent = 'Server not configured';
+  }
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'products') renderProducts();
+  if (name === 'pipeline') syncApprovalBadges();
+}
+
+function loadAutoApprovePrefs() {
+  const c = document.getElementById('auto-approve-copy');
+  const d = document.getElementById('auto-approve-design');
+  if (c) c.checked = localStorage.getItem(LS_AUTO_APPROVE_COPY) === '1';
+  if (d) d.checked = localStorage.getItem(LS_AUTO_APPROVE_DESIGN) === '1';
+  syncApprovalBadges();
+}
+
+function onAutoApproveToggle() {
+  const c = document.getElementById('auto-approve-copy');
+  const d = document.getElementById('auto-approve-design');
+  if (c) localStorage.setItem(LS_AUTO_APPROVE_COPY, c.checked ? '1' : '0');
+  if (d) localStorage.setItem(LS_AUTO_APPROVE_DESIGN, d.checked ? '1' : '0');
+  syncApprovalBadges();
+}
+
+function syncApprovalBadges() {
+  const b2 = document.getElementById('badge-stage2');
+  const c = document.getElementById('auto-approve-copy')?.checked;
+  if (b2) {
+    b2.className = c ? 'stage-badge badge-auto' : 'stage-badge badge-approval';
+    b2.textContent = c ? 'AUTO' : 'YOUR CALL';
+  }
+  const b4 = document.getElementById('badge-stage4');
+  const d = document.getElementById('auto-approve-design')?.checked;
+  if (b4) {
+    b4.className = d ? 'stage-badge badge-auto' : 'stage-badge badge-approval';
+    b4.textContent = d ? 'AUTO' : 'YOUR CALL';
+  }
+}
+
+async function callMiniMax(messages, systemPrompt) {
+  const data = await apiPost('/api/minimax/text', { messages, system: systemPrompt });
+  return data.text || '';
+}
+
+/** Random visual axes so each product and each render diverges from “same meme-tee template”. */
+function randomDesignVariationPack() {
+  const compositions = [
+    'asymmetric split plane',
+    'one hero icon plus small caption band',
+    'sticker scatter / patch cluster',
+    'wide top banner, calm negative space below',
+    'circular badge or seal',
+    'single comic panel one beat',
+    'minimal wordmark only, no scene',
+    'diagonal slash layout',
+    'bottom-heavy stack with small topper',
+  ];
+  const palettes = [
+    'candy pastel on off-white',
+    'acid green plus electric purple',
+    'rust, cream, and ink black',
+    'monochrome plus one neon accent',
+    'muted earth / vintage paper',
+    'Y2K chrome and hot pink',
+    'duotone blue and safety orange',
+    'cool gray with one warm punch color',
+  ];
+  const typeStyles = [
+    'chunky rounded sans',
+    'wobbly hand-drawn ink',
+    'condensed varsity / athletic',
+    'soft serif with ironic contrast',
+    'brutalist extra-bold caps',
+    'one elegant script word only, rest sans',
+    'inline with the art, not a poster title',
+  ];
+  const illustrationModes = [
+    'flat shapes with thick outlines',
+    'halftone / newsprint zine',
+    'illustrated faux-embroidery texture',
+    'crisp pixel-art accent',
+    'cut-paper collage layers',
+    'single expressive mascot or object',
+    'UI spoof (fake app window, loading bar joke)',
+  ];
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  return {
+    composition: pick(compositions),
+    palette: pick(palettes),
+    typeStyle: pick(typeStyles),
+    illustrationMode: pick(illustrationModes),
+  };
+}
+
+function chromaSolidBgSuffix() {
+  const el = document.getElementById('solid-chroma-bg-pref');
+  if (!el || !el.checked) return '';
+  const hex = STANDARD_CHROMA_HEX;
+  return (
+    ` BACKDROP: Entire background must be one perfectly flat, uniform solid — standard green screen exactly ${hex} (no other backdrop color). That exact hex must appear ONLY in the empty backdrop behind the subject: do NOT use it in typography, logos, characters, clothing, props, outlines, or any foreground element (including shadows or glows on the subject), or color-key removal will erase those pixels along with the background. No gradient, texture, paper grain, stipple, vignette, or “painted wash” behind the subject — only that one flat fill.`
+  );
+}
+
+/** Prepends compact anchors for the image model; keeps total length reasonable for API limits. */
+function imagePromptWithVariation(basePrompt, opts) {
+  const strong = opts && opts.strong;
+  const v = randomDesignVariationPack();
+  const nonce = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+  const suffix = chromaSolidBgSuffix();
+  const chromaMode = !!suffix;
+  /** Palette hints like "vintage paper" fight greenscreen — scope color to foreground only when chroma is on. */
+  const paletteBit = chromaMode
+    ? `Palette for subject/art only (not the page): ${v.palette}. Page margin outside the design must NOT be cream, peach, pink, or paper — only flat ${STANDARD_CHROMA_HEX}.`
+    : `Palette:${v.palette}.`;
+  let prefix =
+    `[${nonce} Layout:${v.composition}. ${paletteBit} Type:${v.typeStyle}. Look:${v.illustrationMode}.`;
+  if (strong) prefix += ' REDO: totally different graphic from any prior attempt.';
+  prefix += '] ';
+  if (chromaMode) {
+    prefix = `[Outer canvas fill MUST be solid ${STANDARD_CHROMA_HEX} behind the graphic — never substitute pastel, peach, or off-white for the outer area.] ` + prefix;
+  }
+  let body = String(basePrompt || '').trim();
+  const MAX = 1400;
+  let combined = prefix + body + suffix;
+  if (combined.length > MAX) {
+    if (suffix) {
+      const reserve = MAX - prefix.length - suffix.length;
+      body = reserve > 0 ? body.slice(0, reserve) : '';
+      combined = prefix + body + suffix;
+    } else {
+      combined = combined.slice(0, MAX);
+    }
+  }
+  return combined;
+}
+
+function resetDesignImageHistory(url) {
+  if (!url) {
+    designImageHistory = [];
+    designImageHistIdx = -1;
+    return;
+  }
+  designImageHistory = [url];
+  designImageHistIdx = 0;
+}
+
+function pushDesignImageHistory(url) {
+  if (!url || designImageHistIdx < 0) return;
+  if (designImageHistory[designImageHistIdx] === url) return;
+  designImageHistory = designImageHistory.slice(0, designImageHistIdx + 1);
+  designImageHistory.push(url);
+  designImageHistIdx = designImageHistory.length - 1;
+  while (designImageHistory.length > 20) {
+    designImageHistory.shift();
+    designImageHistIdx--;
+  }
+}
+
+function designOutputOptsNoReset() {
+  return {
+    skipAutoPublish: true,
+    reopenAsPublished: Boolean(currentProduct && currentProduct.status === 'live'),
+    resetHistory: false,
+  };
+}
+
+function syncChromaHexInputs() {
+  const colorEl = document.getElementById('chroma-color');
+  const textEl = document.getElementById('chroma-hex-text');
+  if (!colorEl || !textEl) return;
+  const syncFromColor = () => {
+    textEl.value = colorEl.value.toUpperCase();
+  };
+  const syncFromText = () => {
+    let t = textEl.value.trim();
+    if (!t.startsWith('#')) t = '#' + t;
+    if (/^#[0-9A-Fa-f]{6}$/.test(t)) colorEl.value = t.toLowerCase();
+  };
+  colorEl.oninput = syncFromColor;
+  textEl.oninput = syncFromText;
+  textEl.onchange = syncFromText;
+}
+
+function setChromaPreset(hex) {
+  const h = /^#[0-9A-Fa-f]{6}$/.test(hex) ? hex : STANDARD_CHROMA_HEX;
+  const colorEl = document.getElementById('chroma-color');
+  const textEl = document.getElementById('chroma-hex-text');
+  if (colorEl) colorEl.value = h.toLowerCase();
+  if (textEl) textEl.value = h.toUpperCase();
+}
+
+function parseChromaRgb() {
+  const textEl = document.getElementById('chroma-hex-text');
+  const colorEl = document.getElementById('chroma-color');
+  let t = (textEl && textEl.value.trim()) || (colorEl && colorEl.value) || STANDARD_CHROMA_HEX;
+  if (!t.startsWith('#')) t = '#' + t;
+  const m = /^#([0-9A-Fa-f]{6})$/.exec(t);
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function chromaKeyDataUrl(src, rgb, tolerance, softBand) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        if (!w || !h) {
+          reject(new Error('Invalid image size'));
+          return;
+        }
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0);
+        let imageData;
+        try {
+          imageData = ctx.getImageData(0, 0, w, h);
+        } catch (err) {
+          reject(
+            new Error(
+              'Cannot read pixels (CORS or file://). Save or paste as data URL in this app, or use an image hosted with CORS.'
+            )
+          );
+          return;
+        }
+        const d = imageData.data;
+        const [tr, tg, tb] = rgb;
+        const T = Math.max(0, tolerance);
+        const B = Math.max(0, softBand);
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i];
+          const g = d[i + 1];
+          const b = d[i + 2];
+          const dr = r - tr;
+          const dg = g - tg;
+          const db = b - tb;
+          const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+          const origA = d[i + 3];
+          if (dist <= T) {
+            d[i + 3] = 0;
+          } else if (B > 0 && dist < T + B) {
+            const u = (dist - T) / B;
+            d[i + 3] = Math.round(origA * u);
+          }
+        }
+        ctx.putImageData(imageData, 0, 0);
+        resolve(c.toDataURL('image/png'));
+      } catch (e) {
+        reject(e);
+      }
+    };
+    img.onerror = () => reject(new Error('Image failed to load for color key'));
+    img.src = src;
+  });
+}
+
+function toggleChromaPick() {
+  bgChromaPickMode = !bgChromaPickMode;
+  const img = document.querySelector('#stage3-body .design-img');
+  const btn = document.getElementById('btn-pick-chroma');
+  if (img) {
+    if (bgChromaPickMode) img.classList.add('design-img--pick');
+    else img.classList.remove('design-img--pick');
+  }
+  if (btn) {
+    btn.textContent = bgChromaPickMode ? 'Cancel sampling' : 'Sample from image';
+    btn.classList.toggle('btn-primary', bgChromaPickMode);
+  }
+  if (bgChromaPickMode) {
+    const hint = document.getElementById('chroma-pick-hint');
+    if (hint) hint.style.display = 'block';
+  } else {
+    const hint = document.getElementById('chroma-pick-hint');
+    if (hint) hint.style.display = 'none';
+  }
+}
+
+function onDesignImageClickForChroma(ev) {
+  if (!bgChromaPickMode) return;
+  const img = ev.currentTarget;
+  const rect = img.getBoundingClientRect();
+  const nx = (ev.clientX - rect.left) / rect.width;
+  const ny = (ev.clientY - rect.top) / rect.height;
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth;
+  c.height = img.naturalHeight;
+  const ctx = c.getContext('2d');
+  try {
+    ctx.drawImage(img, 0, 0);
+  } catch {
+    alert('Cannot sample this image (cross-origin).');
+    return;
+  }
+  const px = Math.min(c.width - 1, Math.max(0, Math.floor(nx * c.width)));
+  const py = Math.min(c.height - 1, Math.max(0, Math.floor(ny * c.height)));
+  let pixel;
+  try {
+    pixel = ctx.getImageData(px, py, 1, 1).data;
+  } catch {
+    alert('Cannot read pixels from this image.');
+    return;
+  }
+  const hex =
+    '#' + [pixel[0], pixel[1], pixel[2]].map((x) => x.toString(16).padStart(2, '0')).join('');
+  setChromaPreset(hex);
+  bgChromaPickMode = false;
+  img.classList.remove('design-img--pick');
+  const btn = document.getElementById('btn-pick-chroma');
+  if (btn) {
+    btn.textContent = 'Sample from image';
+    btn.classList.remove('btn-primary');
+  }
+  const hint = document.getElementById('chroma-pick-hint');
+  if (hint) hint.style.display = 'none';
+}
+
+async function applyStandardChromaKey() {
+  setChromaPreset(STANDARD_CHROMA_HEX);
+  await applyChromaKeyToDesign();
+}
+
+async function applyChromaKeyToDesign() {
+  const src = currentProduct && currentProduct.design_url;
+  if (!src) return;
+  const rgb = parseChromaRgb();
+  if (!rgb) {
+    alert('Enter a valid hex color (e.g. ' + STANDARD_CHROMA_HEX + ').');
+    return;
+  }
+  const tol = parseInt(document.getElementById('chroma-tolerance')?.value || '42', 10);
+  const soft = parseInt(document.getElementById('chroma-soft')?.value || '20', 10);
+  const btn = document.getElementById('btn-chroma-apply');
+  const btnStd = document.getElementById('btn-chroma-standard');
+  const labelApply = 'Apply custom color key →';
+  const labelStd = 'Remove standard backdrop (' + STANDARD_CHROMA_HEX + ') →';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Applying…';
+  }
+  if (btnStd) {
+    btnStd.disabled = true;
+    btnStd.textContent = 'Applying…';
+  }
+  try {
+    const out = await chromaKeyDataUrl(src, rgb, tol, soft);
+    pushDesignImageHistory(out);
+    currentProduct.design_url = out;
+    renderDesignOutput(out, designOutputOptsNoReset());
+  } catch (e) {
+    alert(e.message || String(e));
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = labelApply;
+    }
+    if (btnStd) {
+      btnStd.disabled = false;
+      btnStd.textContent = labelStd;
+    }
+  }
+}
+
+function undoDesignBackground() {
+  if (designImageHistIdx <= 0) return;
+  designImageHistIdx--;
+  const url = designImageHistory[designImageHistIdx];
+  currentProduct.design_url = url;
+  renderDesignOutput(url, designOutputOptsNoReset());
+}
+
+function wireDesignBgControls() {
+  bgChromaPickMode = false;
+  const img = document.querySelector('#stage3-body .design-img');
+  if (img) {
+    img.classList.remove('design-img--pick');
+    img.onclick = onDesignImageClickForChroma;
+  }
+  const btnPick = document.getElementById('btn-pick-chroma');
+  if (btnPick) {
+    btnPick.textContent = 'Sample from image';
+    btnPick.classList.remove('btn-primary');
+  }
+  const hint = document.getElementById('chroma-pick-hint');
+  if (hint) hint.style.display = 'none';
+
+  const tol = document.getElementById('chroma-tolerance');
+  const tolV = document.getElementById('chroma-tolerance-val');
+  if (tol && tolV) {
+    tol.oninput = () => {
+      tolV.textContent = tol.value;
+    };
+    tolV.textContent = tol.value;
+  }
+  const soft = document.getElementById('chroma-soft');
+  const softV = document.getElementById('chroma-soft-val');
+  if (soft && softV) {
+    soft.oninput = () => {
+      softV.textContent = soft.value;
+    };
+    softV.textContent = soft.value;
+  }
+  const matte = document.getElementById('local-matte');
+  const matteV = document.getElementById('local-matte-val');
+  if (matte && matteV) {
+    matte.oninput = () => {
+      matteV.textContent = matte.value;
+    };
+    matteV.textContent = matte.value;
+  }
+  syncChromaHexInputs();
+  const undoBtn = document.getElementById('btn-undo-bg');
+  if (undoBtn) undoBtn.disabled = designImageHistIdx <= 0;
+}
+
+async function callMiniMaxImage(prompt) {
+  const data = await apiPost('/api/minimax/image', { prompt });
+  return data.result || null;
+}
+
+function parseJSON(text) {
+  try {
+    const clean = text.replace(/```json|```/g, '').trim();
+    return JSON.parse(clean);
+  } catch {
+    const match = text.match(/\{[\s\S]*\}/);
+    if (match) return JSON.parse(match[0]);
+    throw new Error('Could not parse JSON from response');
+  }
+}
+
+/* ---- TREND HUNTER ---- */
+
+async function runTrendHunt() {
+  if (!hasMiniMaxKey()) { alert('Add your MiniMax API key in Setup (or set MINIMAX_API_KEY in .env) and click Save & Start.'); return; }
+  const btn = document.getElementById('trend-btn');
+  btn.disabled = true;
+  btn.textContent = 'Hunting...';
+  document.getElementById('trend-loading').style.display = 'block';
+  const loadMsg = document.getElementById('trend-loading-msg');
+  if (loadMsg) {
+    loadMsg.textContent = hasTavilyKeyForTrends()
+      ? 'Fetching live web snippets (Tavily), then MiniMax will turn them into trend cards…'
+      : 'MiniMax is generating trend ideas (no Tavily key — paste in Setup or set TAVILY_API_KEY in .env for web context)…';
+  }
+  document.getElementById('trend-results').innerHTML = '';
+  document.getElementById('trend-actions').style.display = 'none';
+  trends = [];
+  selectedTrends = [];
+  lastTrendHuntMeta = null;
+
+  try {
+    const data = await apiPost('/api/trends', {});
+    trends = data.trends || [];
+    lastTrendHuntMeta = data.trendHunt || null;
+    renderTrends();
+  } catch(e) {
+    document.getElementById('trend-results').innerHTML = `<div class="alert alert-error">Error: ${esc(e.message)}</div>`;
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Run trend hunt';
+  document.getElementById('trend-loading').style.display = 'none';
+}
+
+function formatTrendHuntTime(iso) {
+  if (!iso) return '—';
+  try {
+    return new Date(iso).toLocaleString(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZoneName: 'short',
+    });
+  } catch {
+    return esc(iso);
+  }
+}
+
+function renderTrendHuntMetaHtml() {
+  const th = lastTrendHuntMeta;
+  if (!th) {
+    return `<div class="text-sm text-muted mb12">No run metadata. Add Tavily in <strong>Setup</strong> or <span class="mono">TAVILY_API_KEY</span> in <span class="mono">.env</span> for live web context.</div>`;
+  }
+  const tv = th.tavily || {};
+  const tt = th.textTool || {};
+
+  const hostLine = tt.host ? ` · host <span class="mono">${esc(tt.host)}</span>` : '';
+  let toolsHtml = `<li><strong>${esc(tt.provider || 'MiniMax')}</strong> · model <span class="mono">${esc(tt.model || '—')}</span> · ${esc(tt.endpoint || 'text API')}${hostLine}</li>`;
+  if (tv.status === 'used') {
+    const src =
+      tv.keySource === 'client'
+        ? 'key from browser (Setup)'
+        : tv.keySource === 'env'
+          ? 'key from server .env'
+          : '';
+    toolsHtml += `<li><strong>${esc(tv.provider || 'Tavily')}</strong> · depth <span class="mono">${esc(String(tv.searchDepth || 'basic'))}</span> · max <span class="mono">${esc(String(tv.maxResults ?? 6))}</span> results${src ? ` · <span class="text-muted">${esc(src)}</span>` : ''}</li>`;
+    toolsHtml += `<li class="text-muted" style="margin-top:6px">Search query: ${esc(tv.query || '')}</li>`;
+  } else if (tv.configured && tv.status === 'failed') {
+    toolsHtml += `<li><strong>${esc(tv.provider || 'Tavily')}</strong> — <span style="color:var(--red)">failed</span>: ${esc(tv.error || 'unknown error')}</li>`;
+  } else {
+    toolsHtml += `<li><strong>Tavily</strong> — skipped (paste key in <strong>Setup</strong> or set <span class="mono">TAVILY_API_KEY</span> in server <span class="mono">.env</span>; allow <span class="mono">X-Tavily-Key</span> unless <span class="mono">ALLOW_CLIENT_TAVILY_KEY=false</span>)</li>`;
+  }
+
+  let sourcesHtml = '';
+  if (tv.sources && tv.sources.length) {
+    sourcesHtml =
+      '<div class="output-block mt8"><div class="output-label">Web sources</div><ul class="trend-source-list">' +
+      tv.sources
+        .map((s) => {
+          const u = (s.url || '').trim();
+          const href = /^https?:\/\//i.test(u) ? u : '#';
+          const pub = s.publishedDate
+            ? ` <span class="text-muted">· published: ${esc(String(s.publishedDate))}</span>`
+            : '';
+          return `<li><a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(s.title || u || 'Source')}</a>${pub}</li>`;
+        })
+        .join('') +
+      '</ul></div>';
+  } else if (tv.status === 'used') {
+    sourcesHtml =
+      '<div class="text-sm text-muted mt8">Tavily returned no source URLs in this response (check API plan or query).</div>';
+  }
+
+  let answerHtml = '';
+  if (tv.answerPreview) {
+    answerHtml = `<div class="output-block mt8"><div class="output-label">Tavily answer snippet</div><div class="text-sm" style="line-height:1.55">${esc(tv.answerPreview)}</div></div>`;
+  }
+
+  const freshness = th.freshnessNote ? `<div class="text-sm text-muted mb10" style="line-height:1.5">${esc(th.freshnessNote)}</div>` : '';
+
+  return `<div class="trend-hunt-meta mb16">
+    <div class="output-label" style="margin-bottom:8px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted2)">Tools, sources & freshness</div>
+    ${freshness}
+    <div class="output-block"><div class="output-label">Snapshot times</div>
+      <div class="text-sm" style="line-height:1.6">
+        Run started: <strong>${formatTrendHuntTime(th.startedAt)}</strong><br>
+        Run finished: <strong>${formatTrendHuntTime(th.completedAt)}</strong>
+        ${tv.fetchedAt ? `<br>Tavily fetched: <strong>${formatTrendHuntTime(tv.fetchedAt)}</strong>` : ''}
+      </div>
+    </div>
+    <div class="output-block mt8"><div class="output-label">Tools used this run</div>
+      <ul class="text-sm" style="margin:0.35rem 0 0;padding-left:1.15rem;line-height:1.6">${toolsHtml}</ul>
+    </div>
+    ${answerHtml}
+    ${sourcesHtml}
+  </div>`;
+}
+
+function renderTrends() {
+  const el = document.getElementById('trend-results');
+  if (!trends.length) {
+    el.innerHTML = renderTrendHuntMetaHtml() + '<div class="alert alert-error">No trends returned.</div>';
+    return;
+  }
+  el.innerHTML =
+    renderTrendHuntMetaHtml() +
+    '<div class="trends-grid">' +
+    trends
+      .map(
+        (t, i) => `
+    <div class="trend-card" id="trend-${i}" onclick="toggleTrend(${i})">
+      <div class="trend-check">✓</div>
+      <div class="trend-title">${esc(t.idea)}</div>
+      <div class="trend-why">${esc(t.why_it_works)}</div>
+      <div class="trend-why text-amber" style="font-size:11px;margin-bottom:6px;">Design: ${esc(t.design_direction)}</div>
+      <div class="trend-audience">${esc(t.target_audience)}</div>
+    </div>`
+      )
+      .join('') +
+    '</div>';
+  document.getElementById('trend-actions').style.display = 'block';
+}
+
+function toggleTrend(i) {
+  const card = document.getElementById('trend-' + i);
+  card.classList.toggle('selected');
+  const idx = selectedTrends.indexOf(i);
+  if (idx === -1) selectedTrends.push(i);
+  else selectedTrends.splice(idx, 1);
+}
+
+function sendToPipeline() {
+  if (!selectedTrends.length) { alert('Select at least one trend.'); return; }
+  const t = trends[selectedTrends[0]];
+  document.getElementById('idea-input').value = t.idea + ' — ' + t.design_direction;
+  showScreen('pipeline');
+}
+
+/* ---- PIPELINE ---- */
+
+function stageState(id, state) {
+  const card = document.getElementById(id);
+  card.className = 'stage-card ' + state;
+  const body = document.getElementById(id + '-body');
+  if (body) body.className = 'stage-body' + (state !== 'locked' ? ' open' : '');
+}
+
+function stageNum(id, val) {
+  const num = document.querySelector('#' + id + ' .stage-num');
+  if (num) num.textContent = val;
+}
+
+function resetStageNumbers() {
+  stageNum('stage1', '1');
+  stageNum('stage2', '★');
+  stageNum('stage3', '2');
+  stageNum('stage4', '★');
+  stageNum('stage5', '3');
+  stageNum('stage6', '4');
+}
+
+function fillStage1FromProduct(p) {
+  const body = document.getElementById('stage1-body');
+  if (!body) return;
+  const bullets = Array.isArray(p.bullets) ? p.bullets : [];
+  let mid = '';
+  if (bullets.length) {
+    mid = `<div class="output-block"><div class="output-label">Bullet points</div><ul class="bullets-list">${bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div>`;
+  } else if (p.seo_description) {
+    mid = `<div class="output-block"><div class="output-label">SEO description</div><div class="output-text text-sm">${esc(p.seo_description)}</div></div>`;
+  }
+  const hooks = [p.hook1, p.hook2, p.hook3].filter(Boolean);
+  const hooksRow = hooks.length
+    ? `<div class="output-block"><div class="output-label">TikTok hooks</div><div class="hooks-row">${hooks.map((h) => `<div class="hook-item">${esc(h)}</div>`).join('')}</div></div>`
+    : '';
+  body.innerHTML = `
+    <div class="output-block">
+      <div class="output-label">Product name</div>
+      <div class="output-text" style="font-size:15px;font-weight:700">${esc(p.product_name || p.idea || 'Untitled')}</div>
+    </div>
+    ${mid}
+    ${hooksRow}`;
+}
+
+/**
+ * Rebuild stage 5–6 bodies from a saved product or fresh publish result.
+ * @param {object} publishDetails - optional `out.details` from /api/publish for Buffer + inline errors.
+ */
+function fillPublishStagesFromProduct(p, publishDetails) {
+  const body5 = document.getElementById('stage5-body');
+  const body6 = document.getElementById('stage6-body');
+  if (!body5 || !body6) return;
+
+  let shopifyHtml = '';
+  if (p.shopify_url) {
+    shopifyHtml = `<div class="alert alert-success">✓ Shopify draft created</div>
+      <div class="output-block"><div class="output-label">Shopify</div>
+      <a href="${esc(p.shopify_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--amber);font-size:13px;">${esc(p.product_name || 'Product')} →</a></div>`;
+  } else if (health.shopify) {
+    shopifyHtml = `<div class="alert alert-warn">Shopify step did not complete — see errors below.</div>`;
+  } else {
+    shopifyHtml = `<div class="output-block"><div class="output-label">Shopify</div><div class="text-sm text-muted">Skipped (optional). Add SHOPIFY_STORE / SHOPIFY_ACCESS_TOKEN if you want a Shopify draft; Printful does not require it when the design is a MiniMax image.</div></div>`;
+  }
+
+  let printfulHtml = '';
+  if (p.printful_url) {
+    printfulHtml = `<div class="alert alert-success">✓ Printful sync product created</div>
+      <div class="output-block"><div class="output-label">Printful</div>
+      <a href="${esc(p.printful_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--amber);font-size:13px;">Open in Printful →</a></div>`;
+  } else if (health.printful) {
+    printfulHtml = `<div class="alert alert-warn">Printful did not complete — check PRINTFUL_API_KEY / PRINTFUL_VARIANT_ID and step notes below (artwork uploads from MiniMax data URLs when Shopify is off).</div>`;
+  } else {
+    printfulHtml = `<div class="alert alert-warn">Printful not configured (PRINTFUL_API_KEY / PRINTFUL_VARIANT_ID).</div>`;
+  }
+
+  const errs =
+    publishDetails && publishDetails.errors && publishDetails.errors.length
+      ? publishDetails.errors
+      : p.pipeline_errors;
+  if (errs && errs.length) {
+    printfulHtml += `<div class="output-block"><div class="output-label">Step notes</div><div class="text-sm text-muted">${errs.map((e) => esc((e.step || '') + ': ' + (e.message || ''))).join('<br>')}</div></div>`;
+  }
+
+  body5.innerHTML = shopifyHtml + printfulHtml;
+
+  let tikTokHtml = '';
+  if (p.tiktok_caption) {
+    tikTokHtml += `
+      <div class="output-block">
+        <div class="output-label">TikTok caption</div>
+        <div class="output-text">${esc(p.tiktok_caption)}</div>
+      </div>
+      <div class="output-block">
+        <div class="output-label">Hashtags</div>
+        <div class="output-mono" style="font-size:11px;line-height:1.8">${esc(p.tiktok_hashtags || '')}</div>
+      </div>`;
+  }
+  if (publishDetails && publishDetails.buffer && publishDetails.buffer.ok) {
+    tikTokHtml += `<div class="alert alert-success">✓ Drafted in Buffer — attach your video before it posts</div>`;
+  } else if (health.buffer) {
+    tikTokHtml += publishDetails
+      ? `<div class="alert alert-warn">Buffer did not confirm — copy caption manually if needed.</div>`
+      : `<div class="text-sm text-muted mt8">Buffer may have been used at publish time — open Buffer for scheduled posts.</div>`;
+  } else {
+    tikTokHtml += `<div class="alert alert-warn">Buffer not configured — copy caption manually.</div>`;
+  }
+
+  tikTokHtml += `<div class="output-block"><div class="output-label">Speech (MiniMax TTS)</div><p class="text-sm text-muted mb8">Plus: generate a voiceover from caption + hashtags for TikTok edits.</p><button type="button" class="btn btn-ghost btn-sm" onclick="generateVoiceover()">Generate MP3 →</button><div id="tts-audio-wrap" class="mt8"></div></div>`;
+
+  body6.innerHTML = tikTokHtml || '<div class="text-muted text-sm">No TikTok caption returned.</div>';
+}
+
+function resetPipelineBodiesForResume() {
+  ['stage1', 'stage3', 'stage5', 'stage6'].forEach((id) => {
+    const body = document.getElementById(id + '-body');
+    if (body) body.innerHTML = '';
+  });
+}
+
+function resumeProductPipeline(p) {
+  if (!p) return;
+  currentProduct = { ...p };
+  document.getElementById('idea-input').value = p.idea || '';
+  document.getElementById('pipeline-sub').textContent = p.product_name || p.idea || 'Saved product';
+
+  document.getElementById('copy-editor').style.display = 'none';
+  document.getElementById('design-editor').style.display = 'none';
+
+  const dpb = document.getElementById('design-prompt-block');
+  const edp = document.getElementById('edit-design-prompt');
+  if (dpb) dpb.style.display = 'block';
+  if (edp) edp.value = p.design_prompt || '';
+
+  document.getElementById('edit-name').value = p.product_name || '';
+  document.getElementById('edit-seo').value = p.seo_description || '';
+  document.getElementById('edit-hook1').value = p.hook1 || '';
+  document.getElementById('edit-hook2').value = p.hook2 || '';
+  document.getElementById('edit-hook3').value = p.hook3 || '';
+
+  resetStageNumbers();
+  ['stage1', 'stage2', 'stage3', 'stage4', 'stage5', 'stage6'].forEach((id) => stageState(id, 'locked'));
+  resetPipelineBodiesForResume();
+  fillStage1FromProduct(p);
+
+  stageState('stage1', 'done');
+  stageNum('stage1', '✓');
+  stageState('stage2', 'done');
+  stageNum('stage2', '✓');
+
+  const hasDesign = Boolean(p.design_url && String(p.design_url).trim());
+  const hasPrompt = Boolean(p.design_prompt && String(p.design_prompt).trim());
+
+  if (hasDesign) {
+    stageState('stage3', 'done');
+    stageNum('stage3', '✓');
+    renderDesignOutput(p.design_url, {
+      skipAutoPublish: true,
+      reopenAsPublished: p.status === 'live',
+    });
+  } else if (hasPrompt) {
+    stageState('stage3', 'active');
+    stageState('stage4', 'locked');
+    document.getElementById('stage3-body').innerHTML = `<div class="output-block text-sm text-muted mb8">No image stored for this product yet. Edit the design prompt on the left if you want, then generate.</div>
+      <button type="button" class="btn btn-primary" onclick="void generateDesignImageNow()">Generate design image →</button>`;
+    stageState('stage5', 'locked');
+    stageState('stage6', 'locked');
+  } else {
+    document.getElementById('stage3-body').innerHTML =
+      '<div class="text-sm text-muted">Add a design prompt in the left panel, then generate the image.</div>';
+    document.getElementById('copy-editor').style.display = 'block';
+  }
+}
+
+function openProductFromSaved(p) {
+  showScreen('pipeline');
+  resumeProductPipeline(p);
+}
+
+async function generateDesignImageNow() {
+  if (!currentProduct) return;
+  if (!hasMiniMaxKey()) {
+    alert('Add your MiniMax API key in Setup (or .env) and click Save & Start.');
+    return;
+  }
+  const edp = document.getElementById('edit-design-prompt');
+  if (edp && edp.value.trim()) currentProduct.design_prompt = edp.value.trim();
+  if (!currentProduct.design_prompt || !String(currentProduct.design_prompt).trim()) {
+    alert('Add a design prompt in the left panel first.');
+    return;
+  }
+
+  document.getElementById('design-editor').style.display = 'none';
+  stageState('stage3', 'active');
+  stageState('stage4', 'locked');
+  const body = document.getElementById('stage3-body');
+  body.innerHTML = `<div class="loading-bar"><div class="loading-bar-inner"></div></div><div class="status-msg"><div class="spinner"></div> MiniMax image model generating your design...</div>`;
+
+  try {
+    const imageResult = await callMiniMaxImage(imagePromptWithVariation(currentProduct.design_prompt));
+    if (!imageResult) throw new Error('No image returned from MiniMax');
+    let imgSrc = imageResult;
+    if (!imageResult.startsWith('http')) imgSrc = 'data:image/png;base64,' + imageResult;
+    currentProduct.design_url = imgSrc;
+    currentProduct.status = 'design_ready';
+    renderDesignOutput(imgSrc, { skipAutoPublish: true });
+  } catch (e) {
+    body.innerHTML = `<div class="alert alert-error">Image generation error: ${esc(e.message)}</div>
+    <div class="alert alert-warn mt8">If image generation is unavailable, paste an image URL below and continue.</div>
+    <input type="text" id="manual-img-url" placeholder="Paste image URL here" class="mt8 mb8">
+    <button class="btn btn-primary btn-sm" onclick="useManualImage()">Use this image →</button>`;
+    stageState('stage3', 'active');
+  }
+}
+
+async function enhanceDesignPrompt() {
+  const ta = document.getElementById('edit-design-prompt');
+  const btn = document.getElementById('btn-enhance-design-prompt');
+  if (!ta) return;
+  if (btn && btn.disabled) return;
+  if (!hasMiniMaxKey()) {
+    alert('Add your MiniMax API key in Setup (or .env) and click Save & Start.');
+    return;
+  }
+  const raw = ta.value.trim();
+  if (!raw) {
+    alert('Enter a design prompt (or run copy first) before enhancing.');
+    return;
+  }
+  const originalBtnHtml = btn ? btn.innerHTML : '';
+  ta.disabled = true;
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner spinner-sm" aria-hidden="true"></span><span>Enhancing prompt…</span>';
+    btn.setAttribute('aria-busy', 'true');
+  }
+  const system =
+    'You improve prompts for AI image generators creating t-shirt / merch graphics. Return exactly ONE improved prompt in plain text: no markdown, no title, no surrounding quotes. Keep the same general idea; add concrete layout, palette, typography, and subject detail. Max 900 characters. English unless the user wrote in another language — match their language.';
+  try {
+    const out = await callMiniMax(
+      [{ role: 'user', content: 'Improve this image-generation prompt:\n\n' + raw }],
+      system
+    );
+    let next = String(out || '')
+      .replace(/^```[\w]*\n?/i, '')
+      .replace(/\n?```$/i, '')
+      .trim();
+    next = next.replace(/^["']|["']$/g, '').trim();
+    ta.value = next.slice(0, 1200) || raw;
+  } catch (e) {
+    alert(e.message || String(e));
+  } finally {
+    ta.disabled = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = originalBtnHtml;
+      btn.removeAttribute('aria-busy');
+    }
+  }
+}
+
+async function startPipeline() {
+  const idea = cfg('idea-input');
+  if (!idea) { alert('Enter an idea first.'); return; }
+  if (!hasMiniMaxKey()) { alert('Add your MiniMax API key in Setup (or .env) and click Save & Start.'); return; }
+
+  currentProduct = { idea, status: 'generating' };
+  document.getElementById('pipeline-sub').textContent = idea;
+  const dpb = document.getElementById('design-prompt-block');
+  if (dpb) dpb.style.display = 'none';
+  const edp = document.getElementById('edit-design-prompt');
+  if (edp) edp.value = '';
+
+  stageState('stage1', 'active');
+  stageState('stage2', 'locked');
+  stageState('stage3', 'locked');
+  stageState('stage4', 'locked');
+  stageState('stage5', 'locked');
+  stageState('stage6', 'locked');
+
+  document.getElementById('copy-editor').style.display = 'none';
+  document.getElementById('design-editor').style.display = 'none';
+
+  const body = document.getElementById('stage1-body');
+  body.innerHTML = `<div class="loading-bar"><div class="loading-bar-inner"></div></div><div class="status-msg"><div class="spinner"></div> Writing product copy...</div>`;
+
+  try {
+    const bv = cfg('brand-voice') || config.brandVoice || 'Bold Gen Z meme clothing, 18-28 audience';
+    const pack = randomDesignVariationPack();
+    const system = `You are a product copywriter for a meme clothing brand. Brand: ${bv}.
+Return ONLY valid JSON with exactly these keys: product_name (string), bullets (array of 5 strings, each under 12 words), seo_description (string, 2 sentences), hook1 (string, TikTok hook under 12 words), hook2 (string), hook3 (string), design_prompt (string).
+
+For design_prompt (image generator instructions, one dense paragraph, max ~900 chars):
+- Tie every visual choice to THIS joke/trend only—no generic slogans or stock "motivational" layouts.
+- Commit to ONE clear visual system (examples: flat mascot; halftone zine; minimal duotone wordmark; fake UI element; sticker collage; varsity lockup; single silly object as hero; faux enamel pin; paper-cut collage; pixel accent). Do not describe the same layout you would use for a different unrelated meme.
+- Avoid repeating the same trope across products: do NOT default to theatrical spotlight, golden god-rays, volumetric beams, or "movie poster / main character energy" staging unless the trend idea is literally about film, theater, or spotlights.
+- Specify concrete subjects, props, expressions, and where text sits relative to art. Readable at t-shirt scale, graphic/illustrated (not photorealistic), print-friendly flat color or clear halftone. For the backdrop: prefer clean negative space, transparent-looking flat treatment, or a single uniform flat fill (no gradients or busy scenes behind the subject) so the graphic can be isolated for print.
+- Intellectual property: merch must be safe to sell. Do NOT name, allude to, or visually describe any real copyrighted character, franchise, game, anime, film, team logo, luxury brand, or celebrity. No lookalikes of famous mascots or trade dress. Use wholly original characters, fake brands, and generic cultural jokes instead of specific third-party IP.
+
+Raw JSON only, no markdown.`;
+
+    const userConcept = `Create a complete product concept for this trend idea: ${idea}
+
+Mandatory variation (weave ALL of these into design_prompt literally, not as a list header): composition: ${pack.composition}; color story: ${pack.palette}; typography personality: ${pack.typeStyle}; illustration treatment: ${pack.illustrationMode}.
+
+If the trend idea mentions a specific franchise, character, or brand, reinterpret it as a generic original concept (invented mascot, vague archetype, or original joke)—never copy that IP in name or visuals.`;
+
+    const raw = await callMiniMax([{ role: 'user', content: userConcept }], system);
+    const data = parseJSON(raw);
+    currentProduct = { ...currentProduct, ...data, status: 'copy_ready' };
+    renderCopyOutput(data);
+  } catch(e) {
+    body.innerHTML = `<div class="alert alert-error">Error: ${esc(e.message)}</div>`;
+    stageState('stage1', 'locked');
+  }
+}
+
+function renderCopyOutput(d) {
+  const body = document.getElementById('stage1-body');
+  body.innerHTML = `
+    <div class="output-block">
+      <div class="output-label">Product name</div>
+      <div class="output-text" style="font-size:15px;font-weight:700">${esc(d.product_name)}</div>
+    </div>
+    <div class="output-block">
+      <div class="output-label">Bullet points</div>
+      <ul class="bullets-list">${(d.bullets||[]).map(b=>`<li>${esc(b)}</li>`).join('')}</ul>
+    </div>
+    <div class="output-block">
+      <div class="output-label">TikTok hooks</div>
+      <div class="hooks-row">
+        ${[d.hook1,d.hook2,d.hook3].filter(Boolean).map(h=>`<div class="hook-item">${esc(h)}</div>`).join('')}
+      </div>
+    </div>`;
+
+  stageState('stage1', 'done');
+  stageNum('stage1', '✓');
+  stageState('stage2', 'active');
+
+  document.getElementById('edit-name').value = d.product_name || '';
+  document.getElementById('edit-seo').value = d.seo_description || '';
+  document.getElementById('edit-hook1').value = d.hook1 || '';
+  document.getElementById('edit-hook2').value = d.hook2 || '';
+  document.getElementById('edit-hook3').value = d.hook3 || '';
+  const dpb = document.getElementById('design-prompt-block');
+  if (dpb) dpb.style.display = 'block';
+  const edp = document.getElementById('edit-design-prompt');
+  if (edp) edp.value = d.design_prompt || '';
+  if (document.getElementById('auto-approve-copy')?.checked) {
+    document.getElementById('copy-editor').style.display = 'none';
+    queueMicrotask(() => {
+      void approveCopy();
+    });
+  } else {
+    document.getElementById('copy-editor').style.display = 'block';
+  }
+}
+
+async function approveCopy() {
+  currentProduct.product_name = cfg('edit-name');
+  currentProduct.seo_description = cfg('edit-seo');
+  currentProduct.hook1 = cfg('edit-hook1');
+  currentProduct.hook2 = cfg('edit-hook2');
+  currentProduct.hook3 = cfg('edit-hook3');
+  currentProduct.design_prompt = cfg('edit-design-prompt').trim() || currentProduct.design_prompt || '';
+  currentProduct.status = 'copy_approved';
+
+  document.getElementById('copy-editor').style.display = 'none';
+  stageState('stage2', 'done');
+  stageNum('stage2', '✓');
+  stageState('stage3', 'active');
+
+  const body = document.getElementById('stage3-body');
+  body.innerHTML = `<div class="loading-bar"><div class="loading-bar-inner"></div></div><div class="status-msg"><div class="spinner"></div> MiniMax image model generating your design...</div>`;
+
+  try {
+    if (!currentProduct.design_prompt || !String(currentProduct.design_prompt).trim()) {
+      throw new Error('Design prompt is empty — check the Design prompt box in the left panel');
+    }
+    const imageResult = await callMiniMaxImage(imagePromptWithVariation(currentProduct.design_prompt));
+    if (!imageResult) throw new Error('No image returned from MiniMax');
+
+    let imgSrc = imageResult;
+    if (!imageResult.startsWith('http')) {
+      imgSrc = 'data:image/png;base64,' + imageResult;
+    }
+    currentProduct.design_url = imgSrc;
+    currentProduct.status = 'design_ready';
+    renderDesignOutput(imgSrc);
+  } catch(e) {
+    body.innerHTML = `<div class="alert alert-error">Image generation error: ${esc(e.message)}</div>
+    <div class="alert alert-warn mt8">If image generation is unavailable, you can manually paste an image URL below and continue.</div>
+    <input type="text" id="manual-img-url" placeholder="Paste image URL here" class="mt8 mb8">
+    <button class="btn btn-primary btn-sm" onclick="useManualImage()">Use this image →</button>`;
+    stageState('stage3', 'active');
+  }
+}
+
+function useManualImage() {
+  const url = cfg('manual-img-url');
+  if (!url) return;
+  currentProduct.design_url = url;
+  currentProduct.status = 'design_ready';
+  renderDesignOutput(url);
+}
+
+async function removeDesignBackground() {
+  if (!health.removeBg) {
+    alert('Set REMOVEBG_API_KEY in the server .env and restart npm start.');
+    return;
+  }
+  const src = currentProduct.design_url;
+  if (!src) return;
+  const btn = document.getElementById('btn-remove-bg');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'remove.bg…';
+  }
+  try {
+    let payload;
+    if (src.startsWith('data:')) payload = { imageDataUrl: src };
+    else if (/^https?:\/\//i.test(src)) payload = { imageUrl: src };
+    else payload = { imageBase64: src, mimeType: 'image/png' };
+    const removeBgType = document.getElementById('removebg-type')?.value || 'auto';
+    const out = await apiPost('/api/image/remove-background', { ...payload, removeBgType });
+    if (!out.dataUrl) throw new Error('No image returned');
+    pushDesignImageHistory(out.dataUrl);
+    currentProduct.design_url = out.dataUrl;
+    renderDesignOutput(out.dataUrl, designOutputOptsNoReset());
+  } catch (e) {
+    alert(e.message || String(e));
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '☁️ remove.bg';
+    }
+  }
+}
+
+async function removeDesignBackgroundLocal() {
+  const src = currentProduct.design_url;
+  if (!src) return;
+  const btn = document.getElementById('btn-remove-bg-local');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Local AI…';
+  }
+  try {
+    let payload;
+    if (src.startsWith('data:')) payload = { imageDataUrl: src };
+    else if (/^https?:\/\//i.test(src)) payload = { imageUrl: src };
+    else payload = { imageBase64: src, mimeType: 'image/png' };
+    let matteRecovery = parseInt(document.getElementById('local-matte')?.value || '0', 10);
+    if (!Number.isFinite(matteRecovery)) matteRecovery = 0;
+    matteRecovery = Math.max(0, Math.min(100, matteRecovery));
+    const out = await apiPost('/api/local/remove-background', { ...payload, matteRecovery });
+    if (!out.dataUrl) throw new Error('No image returned');
+    pushDesignImageHistory(out.dataUrl);
+    currentProduct.design_url = out.dataUrl;
+    renderDesignOutput(out.dataUrl, designOutputOptsNoReset());
+  } catch (e) {
+    alert(e.message || String(e));
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '✂️ Local AI remove';
+    }
+  }
+}
+
+function renderDesignOutput(imgSrc, opts) {
+  opts = opts || {};
+  const skipAuto = opts.skipAutoPublish;
+  const reopenPub = opts.reopenAsPublished;
+  if (opts.resetHistory !== false) resetDesignImageHistory(imgSrc);
+
+  const dpb = document.getElementById('design-prompt-block');
+  if (dpb) dpb.style.display = 'block';
+  const edp = document.getElementById('edit-design-prompt');
+  if (edp && (currentProduct.design_prompt || '').trim()) edp.value = currentProduct.design_prompt;
+
+  const vo = document.getElementById('vision-output');
+  if (vo) {
+    vo.style.display = 'none';
+    vo.textContent = '';
+  }
+  const body = document.getElementById('stage3-body');
+  const removeBgHint = health.removeBg
+    ? '<span class="text-sm text-muted">Cloud: remove.bg (API credits). Local: ONNX on this machine — first run downloads the model (~tens of MB). Open <a href="/bg-remover/" target="_blank" rel="noopener noreferrer" style="color:var(--amber)">/bg-remover/</a> for a dedicated tool.</span>'
+    : '<span class="text-sm text-muted">Cloud remove.bg: add <span class="mono">REMOVEBG_API_KEY</span> in <span class="mono">.env</span>. Local AI: use the button below or <a href="/bg-remover/" target="_blank" rel="noopener noreferrer" style="color:var(--amber)">/bg-remover/</a>.</span>';
+  body.innerHTML = `
+    <div class="design-wrap">
+      <img src="${escAttr(imgSrc)}" class="design-img" alt="Generated design" onerror="this.style.display='none'">
+      <div class="bg-tools-panel">
+        <div class="output-label" style="margin-bottom:6px">Background tools</div>
+        <p class="text-sm text-muted mb8" style="line-height:1.5">AI matting can remove parts of your artwork. With <strong>Flat solid backdrop (standard)</strong> checked when generating, the image uses green screen <span class="mono">#00FF00</span> only behind the art — use <strong>Remove standard backdrop</strong> below for one-click transparency. <strong>Undo</strong> reverts the last change.</p>
+        <div class="bg-tools-row">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-undo-bg" onclick="undoDesignBackground()" disabled>↩ Undo last image change</button>
+        </div>
+        <div class="divider" style="margin:12px 0"></div>
+        <div class="output-label" style="margin-bottom:6px">Color key (chroma)</div>
+        <p class="text-sm text-muted mb8">Default workflow: images use standard green <span class="mono">#00FF00</span> behind the art. One click removes it — no need to pick a color.</p>
+        <button type="button" class="btn btn-primary btn-sm" style="width:100%;margin-bottom:12px" id="btn-chroma-standard" onclick="void applyStandardChromaKey()">Remove standard backdrop (#00FF00) →</button>
+        <div class="output-label" style="margin-bottom:6px;font-size:11px;color:var(--muted)">Custom color (legacy / non-standard renders)</div>
+        <p class="text-sm text-muted mb8">If the backdrop is not <span class="mono">#00FF00</span>, set the key color to match; it must not appear in the subject or text.</p>
+        <div class="range-row">
+          <label class="text-sm" style="min-width:72px">Color</label>
+          <input type="color" id="chroma-color" value="#00ff00" aria-label="Key color" style="width:40px;height:32px;padding:0;border:1px solid var(--border);border-radius:4px;cursor:pointer">
+          <input type="text" id="chroma-hex-text" class="mono" style="width:92px;font-size:11px;padding:6px 8px" value="#00FF00" maxlength="7" placeholder="#RRGGBB" aria-label="Key color hex">
+        </div>
+        <div class="bg-tools-row" style="margin-bottom:8px">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="setChromaPreset('#00FF00')">Standard #00FF00</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="setChromaPreset('#FF00FF')">Magenta</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="setChromaPreset('#FFFFFF')">White</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-pick-chroma" onclick="toggleChromaPick()">Sample from image</button>
+        </div>
+        <div id="chroma-pick-hint" class="alert alert-warn text-sm mb8" style="display:none">Click the preview image to sample a background color.</div>
+        <div class="range-row">
+          <label class="text-sm" style="min-width:72px" for="chroma-tolerance">Tolerance</label>
+          <input type="range" id="chroma-tolerance" min="8" max="120" value="42">
+          <span id="chroma-tolerance-val" class="text-sm text-muted" style="width:28px">42</span>
+        </div>
+        <div class="range-row">
+          <label class="text-sm" style="min-width:72px" for="chroma-soft">Soft edge</label>
+          <input type="range" id="chroma-soft" min="0" max="80" value="22">
+          <span id="chroma-soft-val" class="text-sm text-muted" style="width:28px">22</span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" style="width:100%" id="btn-chroma-apply" onclick="void applyChromaKeyToDesign()">Apply custom color key →</button>
+        <div class="divider" style="margin:12px 0"></div>
+        <div class="output-label" style="margin-bottom:6px">AI background removal</div>
+        <div class="range-row">
+          <label class="text-sm" style="min-width:72px" for="local-matte">Edge recovery</label>
+          <input type="range" id="local-matte" min="0" max="100" value="40">
+          <span id="local-matte-val" class="text-sm text-muted" style="width:28px">40</span>
+        </div>
+        <p class="text-sm text-muted mb8">After <strong>local AI</strong>, recovery nudges semi-transparent pixels back toward opaque (helps when the model ate your lines). 0 = off.</p>
+        <div class="design-tools" style="margin-top:0;justify-content:flex-start">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-remove-bg-local" onclick="void removeDesignBackgroundLocal()" title="Local ONNX — optional edge recovery slider above">✂️ Local AI remove</button>
+          <label class="text-sm text-muted" for="removebg-type" style="margin:0">remove.bg type</label>
+          <select id="removebg-type" class="mono" style="font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface)">
+            <option value="auto">auto</option>
+            <option value="product" selected>product (graphics)</option>
+            <option value="person">person</option>
+            <option value="car">car</option>
+            <option value="animal">animal</option>
+            <option value="other">other</option>
+          </select>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-remove-bg" onclick="void removeDesignBackground()" ${health.removeBg ? '' : 'disabled'} title="Cloud remove.bg — uses type selector">☁️ remove.bg</button>
+        </div>
+        <div class="text-center mt8 text-sm text-muted" style="line-height:1.45">${removeBgHint}</div>
+      </div>
+    </div>
+    <div class="output-block">
+      <div class="output-label">Design prompt used</div>
+      <div class="output-text text-sm">${esc(currentProduct.design_prompt)}</div>
+    </div>`;
+
+  stageState('stage3', 'done');
+  stageNum('stage3', '✓');
+  if (reopenPub) {
+    stageState('stage4', 'done');
+    stageNum('stage4', '✓');
+    fillPublishStagesFromProduct(currentProduct);
+    stageState('stage5', 'done');
+    stageNum('stage5', '✓');
+    stageState('stage6', 'done');
+    stageNum('stage6', '✓');
+  } else {
+    stageState('stage4', 'active');
+    stageNum('stage4', '★');
+  }
+
+  document.getElementById('design-preview-small').innerHTML = `<img src="${imgSrc}" style="width:100%;border-radius:6px;margin-bottom:12px;background:transparent" alt="design">`;
+  const mayAutoPublish =
+    !skipAuto &&
+    !reopenPub &&
+    currentProduct.status !== 'live' &&
+    document.getElementById('auto-approve-design')?.checked;
+  if (mayAutoPublish) {
+    document.getElementById('design-editor').style.display = 'none';
+    queueMicrotask(() => {
+      void approveDesign();
+    });
+  } else {
+    document.getElementById('design-editor').style.display = 'block';
+  }
+
+  queueMicrotask(() => wireDesignBgControls());
+}
+
+function rejectCopy() {
+  currentProduct.status = 'idea';
+  document.getElementById('copy-editor').style.display = 'none';
+  startPipeline();
+}
+
+async function rejectDesign() {
+  const edp = document.getElementById('edit-design-prompt');
+  if (edp && edp.value.trim()) currentProduct.design_prompt = edp.value.trim();
+  if (!currentProduct.design_prompt || !String(currentProduct.design_prompt).trim()) {
+    alert('Add a design prompt in the left panel (Design prompt) before regenerating.');
+    return;
+  }
+  if (currentProduct.status === 'live') {
+    stageState('stage5', 'locked');
+    stageState('stage6', 'locked');
+    stageNum('stage5', '3');
+    stageNum('stage6', '4');
+    const b5 = document.getElementById('stage5-body');
+    const b6 = document.getElementById('stage6-body');
+    if (b5) {
+      b5.innerHTML =
+        '<div class="text-sm text-muted">Regenerating — previous store links were for the old image. Approve design again to publish the new version.</div>';
+    }
+    if (b6) b6.innerHTML = '';
+  }
+  document.getElementById('design-editor').style.display = 'none';
+  stageState('stage3', 'active');
+  stageState('stage4', 'locked');
+  const body = document.getElementById('stage3-body');
+  body.innerHTML = `<div class="loading-bar"><div class="loading-bar-inner"></div></div><div class="status-msg"><div class="spinner"></div> Regenerating with varied prompt...</div>`;
+  const variedPrompt = imagePromptWithVariation(
+    `${currentProduct.design_prompt} Regenerate: new focal hierarchy, new palette logic, new type treatment—visibly not the same graphic.`,
+    { strong: true }
+  );
+  try {
+    const imgResult = await callMiniMaxImage(variedPrompt);
+    let imgSrc = imgResult;
+    if (imgResult && !imgResult.startsWith('http')) imgSrc = 'data:image/png;base64,' + imgResult;
+    currentProduct.design_url = imgSrc;
+    renderDesignOutput(imgSrc);
+  } catch(e) {
+    body.innerHTML = `<div class="alert alert-error">${esc(e.message)}</div>`;
+  }
+}
+
+async function approveDesign() {
+  document.getElementById('design-editor').style.display = 'none';
+  stageState('stage4', 'done');
+  stageNum('stage4', '✓');
+  currentProduct.status = 'approved';
+
+  stageState('stage5', 'active');
+  stageState('stage6', 'active');
+  const body5 = document.getElementById('stage5-body');
+  const body6 = document.getElementById('stage6-body');
+  body5.innerHTML = `<div class="loading-bar"><div class="loading-bar-inner"></div></div><div class="status-msg"><div class="spinner"></div> Publishing on server: Printful (and Shopify if configured) → TikTok → Buffer…</div>`;
+  body6.innerHTML = `<div class="status-msg text-muted">Waiting…</div>`;
+
+  try {
+    const out = await apiPost('/api/publish', {
+      idea: currentProduct.idea,
+      product_name: currentProduct.product_name,
+      seo_description: currentProduct.seo_description,
+      hook1: currentProduct.hook1,
+      hook2: currentProduct.hook2,
+      hook3: currentProduct.hook3,
+      design_url: currentProduct.design_url,
+      design_prompt: currentProduct.design_prompt
+    });
+    const p = out.product || {};
+    currentProduct = { ...currentProduct, ...p };
+
+    fillPublishStagesFromProduct(currentProduct, out.details);
+
+    stageState('stage5', 'done');
+    stageNum('stage5', '✓');
+    stageState('stage6', 'done');
+    stageNum('stage6', '✓');
+
+    await loadProducts();
+    document.getElementById('pipeline-sub').textContent = '✓ Product complete — ' + (p.product_name || currentProduct.product_name);
+  } catch (e) {
+    body5.innerHTML = `<div class="alert alert-error">${esc(e.message)}</div>`;
+    body6.innerHTML = '';
+    stageState('stage5', 'active');
+    stageState('stage6', 'locked');
+  }
+}
+
+async function analyzeDesignVision() {
+  const url = currentProduct?.design_url;
+  if (!url) {
+    alert('No design yet.');
+    return;
+  }
+  if (!hasMiniMaxKey()) {
+    alert('Add your MiniMax API key in Setup and save.');
+    return;
+  }
+  const out = document.getElementById('vision-output');
+  if (!out) return;
+  out.style.display = 'block';
+  out.textContent = 'Analyzing…';
+  try {
+    const data = await apiPost('/api/minimax/vision', {
+      imageUrl: url,
+      prompt: cfg('vision-question'),
+    });
+    out.textContent = data.text || '(empty response)';
+  } catch (e) {
+    out.textContent = 'Error: ' + e.message;
+  }
+}
+
+async function generateVoiceover() {
+  const wrap = document.getElementById('tts-audio-wrap');
+  if (!wrap) return;
+  const t = [currentProduct.tiktok_caption, currentProduct.tiktok_hashtags].filter(Boolean).join('\n').trim();
+  if (!t) {
+    wrap.innerHTML = '<span class="text-muted text-sm">No caption loaded.</span>';
+    return;
+  }
+  if (!hasMiniMaxKey()) {
+    alert('Add your MiniMax API key in Setup and save.');
+    return;
+  }
+  wrap.innerHTML = '<div class="status-msg"><div class="spinner"></div> Generating speech…</div>';
+  try {
+    const data = await apiPost('/api/minimax/tts', { text: t });
+    wrap.textContent = '';
+    const a = document.createElement('audio');
+    a.controls = true;
+    a.style.width = '100%';
+    a.style.marginTop = '8px';
+    a.src = data.audioDataUrl;
+    wrap.appendChild(a);
+  } catch (e) {
+    wrap.innerHTML = '<div class="alert alert-error">' + esc(e.message) + '</div>';
+  }
+}
+
+/* ---- PRODUCT DOWNLOAD (size + crop) ---- */
+
+const DL_SIZE_PRESETS = [
+  { id: 'orig', label: 'Original', side: null },
+  { id: '512', label: '512 px', side: 512 },
+  { id: '1024', label: '1024 px', side: 1024 },
+  { id: '2048', label: '2048 px', side: 2048 },
+  { id: '3000', label: '3000 px', side: 3000 },
+  { id: 'custom', label: 'Custom', side: 'custom' },
+];
+
+const DL_CROP_PRESETS = [
+  { id: 'full', label: 'Full frame', ar: null },
+  { id: '1', label: '1 : 1', ar: 1 },
+  { id: '45', label: '4 : 5', ar: 4 / 5 },
+  { id: '34', label: '3 : 4', ar: 3 / 4 },
+  { id: '169', label: '16 : 9', ar: 16 / 9 },
+];
+
+let dlState = {
+  img: null,
+  nw: 0,
+  nh: 0,
+  cw: 0,
+  ch: 0,
+  crop: { x: 0, y: 0, w: 0, h: 0 },
+  aspect: null,
+  sizeMode: 'orig',
+  cropMode: 'full',
+  drag: null,
+};
+
+function dlRcanvas(ar) {
+  const { cw, ch, nw, nh } = dlState;
+  if (!ar || !nw || !nh) return null;
+  return (ar * cw * nh) / (nw * ch);
+}
+
+function dlMaxCropForAspect(ar) {
+  const { cw, ch, nw, nh } = dlState;
+  if (!ar) return { x: 0, y: 0, w: cw, h: ch };
+  const R = (ar * cw * nh) / (nw * ch);
+  let w;
+  let h;
+  if (R * ch <= cw) {
+    h = ch;
+    w = R * h;
+  } else {
+    w = cw;
+    h = w / R;
+  }
+  const x = (cw - w) / 2;
+  const y = (ch - h) / 2;
+  return { x, y, w, h };
+}
+
+function dlClampCrop(c) {
+  const { cw, ch } = dlState;
+  const minS = 24;
+  let { x, y, w, h } = c;
+  w = Math.max(minS, Math.min(w, cw));
+  h = Math.max(minS, Math.min(h, ch));
+  x = Math.max(0, Math.min(x, cw - w));
+  y = Math.max(0, Math.min(y, ch - h));
+  return { x, y, w, h };
+}
+
+function dlDrawCanvas() {
+  const canvas = document.getElementById('product-dl-canvas');
+  if (!canvas || !dlState.img) return;
+  const ctx = canvas.getContext('2d');
+  const { cw, ch, crop, img } = dlState;
+  ctx.clearRect(0, 0, cw, ch);
+  ctx.drawImage(img, 0, 0, cw, ch);
+  if (dlState.cropMode !== 'full') {
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.beginPath();
+    ctx.rect(0, 0, cw, ch);
+    ctx.rect(crop.x, crop.y, crop.w, crop.h);
+    ctx.fill('evenodd');
+    ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(crop.x + 1, crop.y + 1, crop.w - 2, crop.h - 2);
+    ctx.restore();
+  }
+  dlUpdateDimLabel();
+}
+
+function dlUpdateDimLabel() {
+  const el = document.getElementById('product-dl-dims');
+  if (!el || !dlState.nw) return;
+  const { crop, cw, ch, nw, nh } = dlState;
+  const sw = Math.round((crop.w / cw) * nw);
+  const sh = Math.round((crop.h / ch) * nh);
+  const { outW, outH } = dlComputeOutputSize(sw, sh);
+  el.textContent = `Crop ${sw}×${sh}px → file ${outW}×${outH}px`;
+}
+
+function dlComputeOutputSize(sw, sh) {
+  const mode = dlState.sizeMode;
+  if (mode === 'orig') {
+    let outW = sw;
+    let outH = sh;
+    const cap = 8192;
+    if (Math.max(outW, outH) > cap) {
+      const s = cap / Math.max(outW, outH);
+      outW = Math.max(1, Math.round(outW * s));
+      outH = Math.max(1, Math.round(outH * s));
+    }
+    return { outW, outH };
+  }
+  if (mode === 'custom') {
+    const maxW = Math.max(64, parseInt(document.getElementById('product-dl-cw')?.value || '1024', 10));
+    const maxH = Math.max(64, parseInt(document.getElementById('product-dl-ch')?.value || '1024', 10));
+    const scale = Math.min(maxW / sw, maxH / sh);
+    return {
+      outW: Math.max(1, Math.round(sw * scale)),
+      outH: Math.max(1, Math.round(sh * scale)),
+    };
+  }
+  const preset = DL_SIZE_PRESETS.find((p) => p.id === mode);
+  const S = preset && typeof preset.side === 'number' ? preset.side : 1024;
+  if (sw >= sh) {
+    const outW = S;
+    return { outW, outH: Math.max(1, Math.round((S * sh) / sw)) };
+  }
+  const outH = S;
+  return { outW: Math.max(1, Math.round((S * sw) / sh)), outH: S };
+}
+
+function dlCanvasCoords(e) {
+  const canvas = document.getElementById('product-dl-canvas');
+  const r = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / r.width;
+  const scaleY = canvas.height / r.height;
+  return {
+    x: (e.clientX - r.left) * scaleX,
+    y: (e.clientY - r.top) * scaleY,
+  };
+}
+
+function dlHitTest(mx, my) {
+  const { crop, cw, ch } = dlState;
+  const H = 14;
+  const { x, y, w, h } = crop;
+  const onN = Math.abs(my - y) < H && mx >= x - H && mx <= x + w + H;
+  const onS = Math.abs(my - (y + h)) < H && mx >= x - H && mx <= x + w + H;
+  const onW = Math.abs(mx - x) < H && my >= y - H && my <= y + h + H;
+  const onE = Math.abs(mx - (x + w)) < H && my >= y - H && my <= y + h + H;
+  if (onN && onW) return 'nw';
+  if (onN && onE) return 'ne';
+  if (onS && onW) return 'sw';
+  if (onS && onE) return 'se';
+  if (onN) return 'n';
+  if (onS) return 's';
+  if (onW) return 'w';
+  if (onE) return 'e';
+  if (mx >= x && mx <= x + w && my >= y && my <= y + h) return 'move';
+  return null;
+}
+
+function dlPointerDown(e) {
+  if (dlState.cropMode === 'full') return;
+  const canvas = document.getElementById('product-dl-canvas');
+  if (!canvas) return;
+  const { x, y } = dlCanvasCoords(e);
+  const hit = dlHitTest(x, y);
+  if (!hit) return;
+  e.preventDefault();
+  canvas.setPointerCapture(e.pointerId);
+  dlState.drag = {
+    id: e.pointerId,
+    hit,
+    sx: x,
+    sy: y,
+    crop0: { ...dlState.crop },
+  };
+}
+
+function dlPointerMove(e) {
+  if (!dlState.drag || dlState.drag.id !== e.pointerId) return;
+  const { x, y } = dlCanvasCoords(e);
+  const dx = x - dlState.drag.sx;
+  const dy = y - dlState.drag.sy;
+  const c0 = dlState.drag.crop0;
+  const hit = dlState.drag.hit;
+  let c = { ...c0 };
+
+  if (hit === 'move') {
+    c.x = c0.x + dx;
+    c.y = c0.y + dy;
+    dlState.crop = dlClampCrop(c);
+  } else if (dlState.aspect) {
+    const R = dlRcanvas(dlState.aspect);
+    if (hit === 'se') {
+      const w = Math.max(24, c0.w + dx);
+      const h = w / R;
+      dlState.crop = dlClampCrop({ x: c0.x, y: c0.y, w, h });
+    } else if (hit === 'nw') {
+      const w = Math.max(24, c0.w - dx);
+      const h = w / R;
+      dlState.crop = dlClampCrop({ x: c0.x + c0.w - w, y: c0.y + c0.h - h, w, h });
+    } else if (hit === 'ne') {
+      const w = Math.max(24, c0.w + dx);
+      const h = w / R;
+      dlState.crop = dlClampCrop({ x: c0.x, y: c0.y + c0.h - h, w, h });
+    } else if (hit === 'sw') {
+      const w = Math.max(24, c0.w - dx);
+      const h = w / R;
+      dlState.crop = dlClampCrop({ x: c0.x + c0.w - w, y: c0.y, w, h });
+    } else if (hit === 'e') {
+      const w = Math.max(24, c0.w + dx);
+      const h = w / R;
+      const cy = c0.y + c0.h / 2;
+      dlState.crop = dlClampCrop({ x: c0.x, y: cy - h / 2, w, h });
+    } else if (hit === 'w') {
+      const w = Math.max(24, c0.w - dx);
+      const h = w / R;
+      const cx = c0.x + c0.w;
+      const cy = c0.y + c0.h / 2;
+      dlState.crop = dlClampCrop({ x: cx - w, y: cy - h / 2, w, h });
+    } else if (hit === 's') {
+      const h = Math.max(24, c0.h + dy);
+      const w = h * R;
+      const cx = c0.x + c0.w / 2;
+      dlState.crop = dlClampCrop({ x: cx - w / 2, y: c0.y, w, h });
+    } else if (hit === 'n') {
+      const h = Math.max(24, c0.h - dy);
+      const w = h * R;
+      const cx = c0.x + c0.w / 2;
+      const by = c0.y + c0.h;
+      dlState.crop = dlClampCrop({ x: cx - w / 2, y: by - h, w, h });
+    }
+  } else {
+    if (hit === 'se') c = dlClampCrop({ x: c0.x, y: c0.y, w: c0.w + dx, h: c0.h + dy });
+    else if (hit === 'nw')
+      c = dlClampCrop({ x: c0.x + dx, y: c0.y + dy, w: c0.w - dx, h: c0.h - dy });
+    else if (hit === 'ne')
+      c = dlClampCrop({ x: c0.x, y: c0.y + dy, w: c0.w + dx, h: c0.h - dy });
+    else if (hit === 'sw')
+      c = dlClampCrop({ x: c0.x + dx, y: c0.y, w: c0.w - dx, h: c0.h + dy });
+    else if (hit === 'e') c = dlClampCrop({ x: c0.x, y: c0.y, w: c0.w + dx, h: c0.h });
+    else if (hit === 'w') c = dlClampCrop({ x: c0.x + dx, y: c0.y, w: c0.w - dx, h: c0.h });
+    else if (hit === 's') c = dlClampCrop({ x: c0.x, y: c0.y, w: c0.w, h: c0.h + dy });
+    else if (hit === 'n') c = dlClampCrop({ x: c0.x, y: c0.y + dy, w: c0.w, h: c0.h - dy });
+    dlState.crop = c;
+  }
+  dlDrawCanvas();
+}
+
+function dlPointerUp(e) {
+  if (!dlState.drag || dlState.drag.id !== e.pointerId) return;
+  const canvas = document.getElementById('product-dl-canvas');
+  try {
+    canvas.releasePointerCapture(e.pointerId);
+  } catch {
+    /* ignore */
+  }
+  dlState.drag = null;
+}
+
+function dlWheel(e) {
+  if (dlState.cropMode === 'full') return;
+  e.preventDefault();
+  const z = e.deltaY > 0 ? 0.94 : 1.06;
+  const { crop, cw, ch } = dlState;
+  const cx = crop.x + crop.w / 2;
+  const cy = crop.y + crop.h / 2;
+  let nw = crop.w * z;
+  let nh = crop.h * z;
+  const minS = 24;
+  nw = Math.max(minS, nw);
+  nh = Math.max(minS, nh);
+  if (dlState.aspect) {
+    const R = dlRcanvas(dlState.aspect);
+    nw = Math.max(minS, nw);
+    nh = nw / R;
+  }
+  let nx = cx - nw / 2;
+  let ny = cy - nh / 2;
+  dlState.crop = dlClampCrop({ x: nx, y: ny, w: nw, h: nh });
+  dlDrawCanvas();
+}
+
+function dlWireCanvas() {
+  const canvas = document.getElementById('product-dl-canvas');
+  if (!canvas) return;
+  canvas.onpointerdown = dlPointerDown;
+  canvas.onpointermove = dlPointerMove;
+  canvas.onpointerup = dlPointerUp;
+  canvas.onpointercancel = dlPointerUp;
+  if (!canvas.dataset.dlWheelBound) {
+    canvas.dataset.dlWheelBound = '1';
+    canvas.addEventListener('wheel', dlWheel, { passive: false });
+  }
+}
+
+function dlSetSizePillsActive() {
+  document.querySelectorAll('#product-dl-size-pills .dl-pill').forEach((b) => {
+    b.classList.toggle('dl-pill-active', b.getAttribute('data-dl-size') === dlState.sizeMode);
+  });
+  const cw = document.getElementById('product-dl-custom-wrap');
+  if (cw) cw.style.display = dlState.sizeMode === 'custom' ? 'block' : 'none';
+}
+
+function dlSetCropPillsActive() {
+  document.querySelectorAll('#product-dl-crop-pills .dl-pill').forEach((b) => {
+    b.classList.toggle('dl-pill-active', b.getAttribute('data-dl-crop') === dlState.cropMode);
+  });
+  const wrap = document.getElementById('product-dl-canvas-wrap');
+  const hint = document.getElementById('product-dl-crop-hint');
+  const locked = dlState.cropMode === 'full';
+  if (wrap) wrap.classList.toggle('dl-canvas-locked', locked);
+  if (hint) {
+    hint.textContent = locked
+      ? 'Full frame — the whole image will be exported. Pick a size preset above.'
+      : 'Drag corners or edges to adjust. Drag inside to move. Scroll wheel shrinks or grows the crop (centered).';
+  }
+}
+
+function dlBuildPills() {
+  const sp = document.getElementById('product-dl-size-pills');
+  const cp = document.getElementById('product-dl-crop-pills');
+  if (sp) {
+    sp.innerHTML = DL_SIZE_PRESETS.map(
+      (p) =>
+        `<button type="button" class="dl-pill" data-dl-size="${escAttr(p.id)}">${esc(p.label)}</button>`
+    ).join('');
+    sp.querySelectorAll('[data-dl-size]').forEach((btn) => {
+      btn.onclick = () => {
+        dlState.sizeMode = btn.getAttribute('data-dl-size');
+        dlSetSizePillsActive();
+        dlUpdateDimLabel();
+      };
+    });
+  }
+  if (cp) {
+    cp.innerHTML = DL_CROP_PRESETS.map(
+      (p) =>
+        `<button type="button" class="dl-pill" data-dl-crop="${escAttr(p.id)}">${esc(p.label)}</button>`
+    ).join('');
+    cp.querySelectorAll('[data-dl-crop]').forEach((btn) => {
+      btn.onclick = () => {
+        const id = btn.getAttribute('data-dl-crop');
+        dlState.cropMode = id;
+        const preset = DL_CROP_PRESETS.find((x) => x.id === id);
+        dlState.aspect = preset && preset.ar != null ? preset.ar : null;
+        if (id === 'full') {
+          dlState.crop = { x: 0, y: 0, w: dlState.cw, h: dlState.ch };
+        } else if (preset && preset.ar != null) {
+          dlState.crop = dlMaxCropForAspect(preset.ar);
+        }
+        dlSetCropPillsActive();
+        dlDrawCanvas();
+      };
+    });
+  }
+  dlSetSizePillsActive();
+  dlSetCropPillsActive();
+}
+
+function dlSlugFilename(name) {
+  const s = String(name || 'design')
+    .replace(/[/\\?%*:|"<>]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+  return (s || 'design').slice(0, 72);
+}
+
+function dlRunExport() {
+  const { img, nw, nh, crop, cw, ch } = dlState;
+  if (!img) return;
+  const sx = Math.round((crop.x / cw) * nw);
+  const sy = Math.round((crop.y / ch) * nh);
+  const sw = Math.max(1, Math.round((crop.w / cw) * nw));
+  const sh = Math.max(1, Math.round((crop.h / ch) * nh));
+  const { outW, outH } = dlComputeOutputSize(sw, sh);
+  const out = document.createElement('canvas');
+  out.width = outW;
+  out.height = outH;
+  const ctx = out.getContext('2d');
+  if (!ctx) return;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  try {
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+  } catch (err) {
+    alert('Could not export image (try opening the product in the pipeline and re-saving).');
+    return;
+  }
+  out.toBlob(
+    (blob) => {
+      if (!blob) {
+        alert('Export failed.');
+        return;
+      }
+      const modal = document.getElementById('product-dl-modal');
+      const base = (modal && modal.dataset.dlFilename) || 'design';
+      const name = dlSlugFilename(base) + '.png';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      closeProductDownloadModal();
+    },
+    'image/png',
+    1
+  );
+}
+
+function openProductDownloadModal(p) {
+  if (!p || !p.design_url) {
+    alert('No design image for this product.');
+    return;
+  }
+  const modal = document.getElementById('product-dl-modal');
+  const loading = document.getElementById('product-dl-loading');
+  const editor = document.getElementById('product-dl-editor');
+  const go = document.getElementById('product-dl-go');
+  if (!modal) return;
+  document.getElementById('product-dl-sub').textContent = p.product_name || p.idea || '';
+  modal.dataset.dlFilename = p.product_name || p.idea || 'design';
+  loading.textContent = 'Loading image…';
+  modal.classList.add('dl-open');
+  modal.setAttribute('aria-hidden', 'false');
+  loading.style.display = 'block';
+  editor.style.display = 'none';
+  if (go) go.disabled = true;
+
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    dlState.img = img;
+    dlState.nw = img.naturalWidth;
+    dlState.nh = img.naturalHeight;
+    const maxPreview = Math.min(560, Math.max(280, window.innerWidth - 80));
+    dlState.cw = Math.min(maxPreview, dlState.nw);
+    dlState.ch = Math.round((dlState.nh * dlState.cw) / dlState.nw);
+    dlState.sizeMode = 'orig';
+    dlState.cropMode = 'full';
+    dlState.aspect = null;
+    dlState.crop = { x: 0, y: 0, w: dlState.cw, h: dlState.ch };
+    dlState.drag = null;
+
+    const canvas = document.getElementById('product-dl-canvas');
+    canvas.width = dlState.cw;
+    canvas.height = dlState.ch;
+
+    loading.style.display = 'none';
+    editor.style.display = 'block';
+    dlBuildPills();
+    dlWireCanvas();
+    dlDrawCanvas();
+    if (go) go.disabled = false;
+
+    const cwIn = document.getElementById('product-dl-cw');
+    const chIn = document.getElementById('product-dl-ch');
+    if (cwIn)
+      cwIn.onchange = cwIn.oninput = () => {
+        dlUpdateDimLabel();
+      };
+    if (chIn)
+      chIn.onchange = chIn.oninput = () => {
+        dlUpdateDimLabel();
+      };
+  };
+  img.onerror = () => {
+    loading.style.display = 'block';
+    loading.textContent =
+      'Could not load this image (blocked or offline). If it is an external URL, open the product in the pipeline or save a data URL first.';
+    editor.style.display = 'none';
+    if (go) go.disabled = true;
+  };
+  img.src = p.design_url;
+}
+
+function closeProductDownloadModal() {
+  const modal = document.getElementById('product-dl-modal');
+  if (!modal) return;
+  modal.classList.remove('dl-open');
+  modal.setAttribute('aria-hidden', 'true');
+  dlState.img = null;
+  dlState.drag = null;
+}
+
+function initProductDownloadModal() {
+  const modal = document.getElementById('product-dl-modal');
+  if (!modal || modal.dataset.bound === '1') return;
+  modal.dataset.bound = '1';
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeProductDownloadModal();
+  });
+  document.getElementById('product-dl-close')?.addEventListener('click', closeProductDownloadModal);
+  document.getElementById('product-dl-cancel')?.addEventListener('click', closeProductDownloadModal);
+  document.getElementById('product-dl-go')?.addEventListener('click', () => dlRunExport());
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('dl-open')) closeProductDownloadModal();
+  });
+}
+
+/* ---- PRODUCTS ---- */
+
+function renderProducts() {
+  const el = document.getElementById('products-list');
+  const count = document.getElementById('products-count');
+  if (!products.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">▦</div><div class="empty-title">No products yet</div><div class="empty-desc">Run the pipeline to start creating products</div></div>`;
+    count.textContent = 'No products yet';
+    return;
+  }
+  count.textContent = products.length + ' product' + (products.length > 1 ? 's' : '');
+  el.innerHTML = `<div class="products-table">
+    <div class="products-table-header">
+      <span>Product</span><span>Status</span><span>Design</span><span>Shopify</span><span>Printful</span><span style="text-align:right">Actions</span>
+    </div>
+    ${products.map((p, i) => {
+    const idAttr = p.id ? escAttr(p.id) : '';
+    const ideaPrev = (p.idea || '').length > 50 ? esc((p.idea || '').substring(0, 50)) + '…' : esc(p.idea || '');
+    return `
+    <div class="product-row" data-product-id="${idAttr}" data-product-index="${i}" role="button" tabindex="0">
+      <div>
+        <div class="product-name">${esc(p.product_name || p.idea)}</div>
+        <div class="text-sm text-muted" style="margin-top:2px">${ideaPrev}</div>
+      </div>
+      <div><span class="status-pill ${p.status==='live'?'pill-live':p.status==='approved'?'pill-design':'pill-copy'}">${esc(p.status)}</span></div>
+      <div>${p.design_url ? `<img src="${esc(p.design_url)}" style="width:36px;height:36px;object-fit:cover;border-radius:4px;background:#fff" alt="">` : '<span class="text-muted text-sm">—</span>'}</div>
+      <div>${p.shopify_url ? `<a href="${esc(p.shopify_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--amber);font-size:12px">View →</a>` : '<span class="text-muted text-sm">—</span>'}</div>
+      <div>${p.printful_url ? `<a href="${esc(p.printful_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--amber);font-size:12px">Sync →</a>` : '<span class="text-muted text-sm">—</span>'}</div>
+      <div class="product-row-actions">
+        <button type="button" class="btn-dl" data-dl-index="${i}" ${p.design_url ? '' : 'disabled title="No design image"'}>↓ Save</button>
+        <button type="button" class="btn-delete" data-product-id="${idAttr}" data-product-index="${i}"${p.id ? '' : ' title="Legacy row without id — cannot delete from API"'}>Delete</button>
+      </div>
+    </div>`;
+  }).join('')}
+  </div>`;
+}
+
+function bindProductsListDelegation() {
+  const root = document.getElementById('products-list');
+  if (!root || root.dataset.delegationBound === '1') return;
+  root.dataset.delegationBound = '1';
+  root.addEventListener('click', (e) => {
+    if (e.target.closest('a')) return;
+    const dlBtn = e.target.closest('.btn-dl');
+    if (dlBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const idxStr = dlBtn.getAttribute('data-dl-index');
+      if (idxStr === null || idxStr === '') return;
+      const p = products[parseInt(idxStr, 10)];
+      if (p) openProductDownloadModal(p);
+      return;
+    }
+    const delBtn = e.target.closest('.btn-delete');
+    if (delBtn) {
+      e.preventDefault();
+      const id = delBtn.getAttribute('data-product-id');
+      const idxStr = delBtn.getAttribute('data-product-index');
+      if (id) {
+        void deleteProduct(id);
+      } else if (idxStr !== null && idxStr !== '') {
+        const p = products[parseInt(idxStr, 10)];
+        if (p && p.id) void deleteProduct(p.id);
+        else alert('This row has no product id — cannot delete via the API. Edit data/products.json on the server if you need to remove it.');
+      }
+      return;
+    }
+    const row = e.target.closest('.product-row');
+    if (!row) return;
+    const id = row.getAttribute('data-product-id');
+    const idxStr = row.getAttribute('data-product-index');
+    let p = null;
+    if (id) p = products.find((x) => x.id === id);
+    else if (idxStr !== null && idxStr !== '') p = products[parseInt(idxStr, 10)];
+    if (p) openProductFromSaved(p);
+  });
+}
+
+async function deleteProduct(id) {
+  if (!id || !confirm('Delete this product from the list? This cannot be undone.')) return;
+  try {
+    await apiDelete('/api/products/' + encodeURIComponent(id));
+    await loadProducts();
+    renderProducts();
+  } catch (e) {
+    alert(e.message || String(e));
+  }
+}
+
+async function bootstrap() {
+  try {
+    const s = await apiGet('/api/settings');
+    const ta = document.getElementById('brand-voice');
+    if (ta) ta.value = s.brandVoice || '';
+    config.brandVoice = s.brandVoice || '';
+  } catch {
+    const ta = document.getElementById('brand-voice');
+    if (ta) ta.value = '';
+  }
+  const mx = document.getElementById('minimax-key');
+  if (mx) mx.value = localStorage.getItem(LS_MINIMAX_KEY) || '';
+  const tk = document.getElementById('tavily-key');
+  if (tk) tk.value = localStorage.getItem(LS_TAVILY_KEY) || '';
+  await fetchHealth();
+  await loadProducts();
+  bindProductsListDelegation();
+  initProductDownloadModal();
+  loadAutoApprovePrefs();
+  updateStatus();
+}
+
+bootstrap();
+</script>
+</body>
+</html>
